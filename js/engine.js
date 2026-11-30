@@ -39,6 +39,142 @@
     constructor() {
       this._initStructures();
       this.listeners = [];
+      this._syncEnabled = false;
+      this._isHydrating = false;
+      this._suppressBroadcast = false;
+      this._tabId = 'tab_' + Math.random().toString(36).slice(2) + '_' + Date.now();
+      this._channel = null;
+      this._storageKey = 'garrider_sigae_state_v1';
+      this._channelName = 'garrider_sigae_sync_v1';
+    }
+
+    enableCrossTabSync() {
+      if (this._syncEnabled) return;
+      this._syncEnabled = true;
+
+      const handleIncoming = (payload) => {
+        if (!payload || payload.tabId === this._tabId) return;
+        this.importStateSnapshot(payload, true);
+      };
+
+      try {
+        if (typeof BroadcastChannel !== 'undefined') {
+          this._channel = new BroadcastChannel(this._channelName);
+          this._channel.onmessage = (ev) => handleIncoming(ev.data);
+        }
+      } catch (e) {}
+
+      try {
+        window.addEventListener('storage', (ev) => {
+          if (ev.key === this._storageKey && ev.newValue) {
+            try {
+              const parsed = JSON.parse(ev.newValue);
+              handleIncoming(parsed);
+            } catch (err) {}
+          }
+        });
+      } catch (e) {}
+    }
+
+    exportStateSnapshot(eventType = 'SYNC', detail = null) {
+      const patients = this.patientsById.values().map((p) => ({ ...p }));
+      const doctors = this.doctorsById.values().map((d) => ({ ...d }));
+      const attendances = this.attendancesById.values().map((a) => ({ ...a }));
+      let hiPatId = null;
+      if (detail) {
+        if (detail.patient && typeof detail.patient.id === 'number') hiPatId = detail.patient.id;
+        else if (typeof detail.id === 'number' && detail.arrivalMinutes !== undefined) hiPatId = detail.id;
+      }
+      return {
+        version: 1,
+        tabId: this._tabId,
+        updatedAt: Date.now(),
+        lastEventType: eventType,
+        lastMessage: this.logs.length > 0 ? this.logs[0].message : '',
+        highlightPatientId: hiPatId,
+        patientSeq: this.patientSeq,
+        doctorSeq: this.doctorSeq,
+        attendanceSeq: this.attendanceSeq,
+        assignmentSeq: this.assignmentSeq,
+        patients,
+        doctors,
+        attendances,
+        logs: this.logs.slice(0, 80)
+      };
+    }
+
+    _broadcastState(eventType, detail) {
+      if (!this._syncEnabled || this._isHydrating || this._suppressBroadcast) return;
+      const snap = this.exportStateSnapshot(eventType, detail);
+      try {
+        localStorage.setItem(this._storageKey, JSON.stringify(snap));
+      } catch (e) {}
+      try {
+        if (this._channel) this._channel.postMessage(snap);
+      } catch (e) {}
+    }
+
+    importStateSnapshot(snap, notifyListeners = true) {
+      if (!snap || !Array.isArray(snap.patients) || !Array.isArray(snap.doctors)) return false;
+      this._isHydrating = true;
+      try {
+        this._initStructures();
+        this.patientSeq = typeof snap.patientSeq === 'number' ? snap.patientSeq : 100;
+        this.doctorSeq = typeof snap.doctorSeq === 'number' ? snap.doctorSeq : 0;
+        this.attendanceSeq = typeof snap.attendanceSeq === 'number' ? snap.attendanceSeq : 0;
+        this.assignmentSeq = typeof snap.assignmentSeq === 'number' ? snap.assignmentSeq : 0;
+        this.logs = Array.isArray(snap.logs) ? snap.logs.map((l) => ({ ...l })) : [];
+
+        // Reconstroi integralmente utilizando as 4 estruturas proprias (Hash, AVL, PatientMinHeap, DoctorMinHeap)
+        for (let i = 0; i < snap.patients.length; i++) {
+          const p = { ...snap.patients[i] };
+          this.patientsById.set(p.id, p);
+          this.chronologicalTree.insert(p);
+          if (p.status === 'Aguardando') {
+            this.waitingQueue.insert(p);
+          }
+        }
+        for (let i = 0; i < snap.doctors.length; i++) {
+          const d = { ...snap.doctors[i] };
+          this.doctorsById.set(d.id, d);
+          if (d.status === 'Disponível') {
+            this.availableDoctors.insert(d);
+          }
+        }
+        if (Array.isArray(snap.attendances)) {
+          for (let i = 0; i < snap.attendances.length; i++) {
+            const a = { ...snap.attendances[i] };
+            this.attendancesById.set(a.id, a);
+          }
+        }
+      } finally {
+        this._isHydrating = false;
+      }
+
+      if (notifyListeners) {
+        this._notify('REMOTE_SYNC', {
+          lastEventType: snap.lastEventType,
+          lastMessage: snap.lastMessage,
+          highlightPatientId: snap.highlightPatientId || null
+        });
+      }
+      return true;
+    }
+
+    loadSharedStateOrSeed() {
+      try {
+        const raw = localStorage.getItem(this._storageKey);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.version === 1 && Array.isArray(parsed.patients) && Array.isArray(parsed.doctors)) {
+            if (this.importStateSnapshot(parsed, false)) {
+              return true;
+            }
+          }
+        }
+      } catch (e) {}
+      this.seedInitialScenario();
+      return false;
     }
 
     _initStructures() {
@@ -65,6 +201,9 @@
     }
 
     _notify(eventType, detail) {
+      if (eventType !== 'REMOTE_SYNC' && !this._isHydrating && !this._suppressBroadcast) {
+        this._broadcastState(eventType, detail);
+      }
       for (let i = 0; i < this.listeners.length; i++) {
         try {
           this.listeners[i](eventType, detail);
@@ -677,6 +816,7 @@
     }
 
     seedInitialScenario() {
+      this._suppressBroadcast = true;
       this._initStructures();
 
       // 6 médicos clínicos fictícios
@@ -742,6 +882,7 @@
         'SEED_READY',
         'Cenário inicial fictício carregado com 18 pacientes (5 níveis de risco, empates de horário e 4 estados) e 6 médicos clínicos.'
       );
+      this._suppressBroadcast = false;
       this._notify('SEED', null);
     }
   }

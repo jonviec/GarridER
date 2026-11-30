@@ -2843,14 +2843,14 @@ body::-webkit-scrollbar,
 }
 #env-admin .admin-tab-slider {
   position: absolute;
-  top: 4px;
-  left: 4px;
-  height: calc(100% - 8px);
+  top: 0;
+  left: 0;
   border-radius: 10px;
   background: #FFFFFF;
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04);
   transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
-              width 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+              width 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+              height 0.38s cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: none;
   z-index: 0;
 }
@@ -2976,4 +2976,83 @@ body::-webkit-scrollbar,
 }
 #env-admin .apple-select.open.open-up .apple-select-menu {
   transform: translateY(0) scale(1);
+}
+
+
+/* ============================================================================
+ * RESPONSIVIDADE TELA DIVIDIDA (SPLIT-SCREEN 640px – 1180px)
+ * Impede sobreposição de badges de risco sobre nomes de pacientes e ajusta
+ * cabeçalho, formulários e abas para apresentação lado a lado (Admin | TI)
+ * ============================================================================ */
+@media (max-width: 1180px) {
+  #env-admin .clinical-row {
+    display: flex !important;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 12px;
+    padding: 15px 18px;
+  }
+  #env-admin .clinical-row > :nth-child(1) {
+    flex: 0 0 auto;
+    min-width: 42px;
+  }
+  #env-admin .clinical-row > :nth-child(2) {
+    flex: 1 1 calc(100% - 66px);
+    min-width: 0;
+    word-break: break-word;
+  }
+  #env-admin .clinical-row > :nth-child(3),
+  #env-admin .clinical-row > :nth-child(4),
+  #env-admin .clinical-row > :nth-child(5) {
+    flex: 0 0 auto;
+  }
+  #env-admin .clinical-row > :nth-child(5):empty {
+    display: none;
+  }
+  #env-admin .clinical-row .risk-badge,
+  #env-admin .clinical-row .status-badge {
+    max-width: 100%;
+  }
+  #env-admin .admin-tabs {
+    width: 100%;
+  }
+  #env-admin .form-grid {
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  }
+  #env-admin .form-grid > [style*="grid-column:span 2"] {
+    grid-column: 1 / -1 !important;
+  }
+}
+
+@media (max-width: 900px) {
+  .site-header {
+    padding: 0 18px;
+  }
+  .header-actions {
+    gap: 8px;
+  }
+  .env-pill {
+    padding: 5px 10px;
+    font-size: 0.66rem;
+  }
+  .btn-header-ghost {
+    padding: 7px 12px;
+    font-size: 0.78rem;
+  }
+  .btn-login-trigger {
+    padding: 8px 16px;
+    font-size: 0.8rem;
+  }
+  #env-admin {
+    padding: 96px 18px 80px;
+  }
+  #env-engineering {
+    padding: 96px 18px 120px;
+  }
+}
+
+@media (max-width: 720px) {
+  .env-pill {
+    display: none;
+  }
 }

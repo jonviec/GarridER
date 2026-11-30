@@ -266,6 +266,13 @@
       this.shellMounted = true;
       this._bindShellEvents();
       this._positionTabSlider(false);
+
+      const navEl = document.getElementById('admin-tabs-nav');
+      if (navEl && typeof ResizeObserver !== 'undefined') {
+        if (this._tabResizeObs) this._tabResizeObs.disconnect();
+        this._tabResizeObs = new ResizeObserver(() => this._positionTabSlider(false));
+        this._tabResizeObs.observe(navEl);
+      }
     }
 
     _updateShellMeta() {
@@ -304,10 +311,14 @@
         slider.style.transition = '';
       }
 
-      const x = activeBtn.offsetLeft - 4;
+      // Suporte perfeito para 1 ou 2 linhas (tela dividida) usando X, Y, largura e altura exatos
+      const x = activeBtn.offsetLeft;
+      const y = activeBtn.offsetTop;
       const w = activeBtn.offsetWidth;
+      const h = activeBtn.offsetHeight;
       slider.style.width = `${w}px`;
-      slider.style.transform = `translate3d(${x}px, 0, 0)`;
+      slider.style.height = `${h}px`;
+      slider.style.transform = `translate3d(${x}px, ${y}px, 0)`;
 
       if (!animated) {
         void slider.offsetWidth;
@@ -315,10 +326,21 @@
       }
     }
 
-    switchTab(nextTab) {
+    switchTab(nextTab, opts = {}) {
       if (!nextTab || nextTab === this.activeTab) return;
+      const pushHistory = opts.pushHistory !== false;
       this.activeTab = nextTab;
       this._updateShellMeta();
+
+      if (pushHistory) {
+        try {
+          history.pushState(
+            { env: 'admin', adminTab: nextTab, scrollY: 0 },
+            '',
+            '#admin/' + nextTab
+          );
+        } catch (e) {}
+      }
 
       const stage = document.getElementById('admin-tab-content');
       if (!stage) return;

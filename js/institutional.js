@@ -97,9 +97,10 @@
         row.addEventListener('mouseenter', () => this.setPreview(env));
         row.addEventListener('focus', () => this.setPreview(env));
         row.addEventListener('click', () => {
-          this.close();
+          const hadHistory = this._historyPushed;
+          this.close({ fromNavigate: true });
           if (typeof this.onNavigate === 'function') {
-            this.onNavigate(env);
+            this.onNavigate(env, { replacePortalHistory: hadHistory });
           }
         });
       });
@@ -136,22 +137,43 @@
     }
 
     open() {
-      if (!this.overlay) return;
+      if (!this.overlay || this.isOpen) return;
       this.isOpen = true;
       this.overlay.classList.add('active');
       document.body.classList.add('portal-open');
+      if (!this._historyPushed) {
+        try {
+          const curEnv = global.garridApp ? global.garridApp.currentEnv : 'institutional';
+          const curTab = curEnv === 'admin' && global.garridApp && global.garridApp.admin
+            ? global.garridApp.admin.activeTab
+            : undefined;
+          history.pushState(
+            { env: curEnv, adminTab: curTab, overlay: 'portal', scrollY: window.scrollY || 0 },
+            '',
+            window.location.hash || ('#' + curEnv)
+          );
+          this._historyPushed = true;
+        } catch (e) {}
+      }
       this._resize();
       this._loop();
     }
 
-    close() {
+    close(opts = {}) {
       if (!this.overlay) return;
+      const wasOpen = this.isOpen;
       this.isOpen = false;
       this.overlay.classList.remove('active');
       document.body.classList.remove('portal-open');
       if (this.rafId) {
         cancelAnimationFrame(this.rafId);
         this.rafId = null;
+      }
+      if (wasOpen && this._historyPushed) {
+        this._historyPushed = false;
+        if (!opts.fromPopstate && !opts.fromNavigate) {
+          try { history.back(); } catch (e) {}
+        }
       }
     }
 

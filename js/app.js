@@ -2,7 +2,8 @@
  * ============================================================================
  * GARRIDER — EMERGENCY ROOM (SIGAE WEB)
  * Módulo: Controlador Principal da Aplicação (Roteamento dos 4 Ambientes,
- *         Histórico real do navegador Voltar/Avançar, Toasts e Confirmações)
+ *         Sincronização em Tempo Real entre Janelas, Histórico real Voltar/Avançar,
+ *         Toasts e Confirmações)
  * ============================================================================
  */
 
@@ -15,6 +16,17 @@
     engineering: 'Engenharia e TI',
     docs: 'Documentação'
   };
+
+  const VALID_ADMIN_TABS = new Set(['overview', 'patients', 'doctors', 'queue', 'active', 'history']);
+
+  function parseRouteFromHash(rawHash) {
+    const clean = String(rawHash || '').replace(/^#\/?/, '').trim();
+    if (!clean) return { env: 'institutional', adminTab: null };
+    const parts = clean.split('/');
+    const env = ENV_LABELS[parts[0]] ? parts[0] : 'institutional';
+    const adminTab = env === 'admin' && parts[1] && VALID_ADMIN_TABS.has(parts[1]) ? parts[1] : null;
+    return { env, adminTab };
+  }
 
   function showToast(message, type = 'info') {
     const stack = document.getElementById('toast-stack');
@@ -64,10 +76,11 @@
       this.currentEnv = 'institutional';
       this.savedScrollByEnv = { institutional: 0, admin: 0, engineering: 0, docs: 0 };
       this.engine = new global.SIGAEEngine();
-      this.engine.seedInitialScenario();
+      this.engine.enableCrossTabSync();
+      this.engine.loadSharedStateOrSeed();
 
       const helpers = { toast: showToast, confirm: showConfirm };
-      this.portal = new global.GarridPortal((env) => this.navigate(env));
+      this.portal = new global.GarridPortal((env, opts) => this.navigate(env, opts));
       this.institutional = new global.GarridInstitutional(
         () => this.portal.open(),
         (env) => this.navigate(env)
@@ -119,19 +132,59 @@
         });
       }
 
-      // Suporte nativo ao botão Voltar / Avançar do navegador (History API + hash)
+      // Lê a rota inicial da URL (ex.: abrir diretamente #admin ou #engineering na tela dividida!)
+      const initialRoute = parseRouteFromHash(window.location.hash);
+      if (initialRoute.adminTab) {
+        this.admin.activeTab = initialRoute.adminTab;
+      }
+      const initialHash = initialRoute.env === 'admin' && initialRoute.adminTab
+        ? '#admin/' + initialRoute.adminTab
+        : '#' + initialRoute.env;
+
       try {
-        history.replaceState({ env: 'institutional', scrollY: 0 }, '', '#institutional');
+        history.replaceState(
+          { env: initialRoute.env, adminTab: initialRoute.adminTab || (initialRoute.env === 'admin' ? this.admin.activeTab : undefined), scrollY: 0 },
+          '',
+          initialHash
+        );
       } catch (e) {}
 
+      // Botão Voltar / Avançar do navegador sem pulos inesperados!
       window.addEventListener('popstate', (event) => {
-        const stateEnv = event.state && event.state.env;
-        const hashEnv = (window.location.hash || '').replace('#', '');
-        const resolved = ENV_LABELS[stateEnv] ? stateEnv : (ENV_LABELS[hashEnv] ? hashEnv : 'institutional');
-        const restoreY = event.state && typeof event.state.scrollY === 'number'
-          ? event.state.scrollY
-          : (this.savedScrollByEnv[resolved] || 0);
-        this.navigate(resolved, { pushHistory: false, restoreScrollY: restoreY });
+        // 1. Se o Portal de Login estiver aberto, o Voltar apenas fecha o Login e mantém na página atual
+        if (this.portal && this.portal.isOpen) {
+          this.portal.close({ fromPopstate: true });
+          return;
+        }
+
+        // 2. Se o Zoom de Nó na Engenharia estiver aberto, o Voltar apenas fecha o Zoom e mantém em Engenharia!
+        if (this.engineering && typeof this.engineering.isSpotlightOpen === 'function' && this.engineering.isSpotlightOpen()) {
+          this.engineering._closeNodeSpotlight({ fromPopstate: true });
+          return;
+        }
+
+        const state = event.state || {};
+        const fromHash = parseRouteFromHash(window.location.hash);
+        const resolvedEnv = ENV_LABELS[state.env] ? state.env : fromHash.env;
+        const resolvedTab = state.adminTab || fromHash.adminTab || 'overview';
+
+        // 3. Se continuar na mesma página (ex.: trocou de aba dentro de Administração)
+        if (resolvedEnv === this.currentEnv) {
+          if (resolvedEnv === 'admin' && VALID_ADMIN_TABS.has(resolvedTab) && this.admin.activeTab !== resolvedTab) {
+            this.admin.switchTab(resolvedTab, { pushHistory: false });
+          }
+          return;
+        }
+
+        const restoreY = typeof state.scrollY === 'number'
+          ? state.scrollY
+          : (this.savedScrollByEnv[resolvedEnv] || 0);
+
+        if (resolvedEnv === 'admin' && VALID_ADMIN_TABS.has(resolvedTab)) {
+          this.admin.activeTab = resolvedTab;
+        }
+
+        this.navigate(resolvedEnv, { pushHistory: false, restoreScrollY: restoreY });
       });
 
       // Cabeçalho auto-hide global: desaparece ao rolar para baixo e reaparece ao subir em TODOS os ambientes!
@@ -152,21 +205,37 @@
         this.lastGlobalScrollY = y;
       }, { passive: true });
 
-      this.navigate('institutional', { initial: true, pushHistory: false, restoreScrollY: 0 });
+      this.navigate(initialRoute.env, { initial: true, pushHistory: false, restoreScrollY: 0 });
     }
 
     navigate(targetEnv, opts = {}) {
       if (!ENV_LABELS[targetEnv]) return;
       const initial = !!opts.initial;
       const pushHistory = opts.pushHistory !== false;
+      const replacePortalHistory = !!opts.replacePortalHistory;
 
-      // Salva posição atual do scroll antes de sair (para que Voltar do navegador retorne exatamente ao ponto!)
+      // Se clicou no mesmo ambiente pelo Login, apenas substitui o estado temporário do Portal sem recarregar
+      if (!initial && targetEnv === this.currentEnv) {
+        if (replacePortalHistory) {
+          try { history.back(); } catch (e) {}
+        }
+        return;
+      }
+
+      // Salva posição atual do scroll antes de sair
       if (!initial) {
         const currentY = window.scrollY || window.pageYOffset || 0;
         this.savedScrollByEnv[this.currentEnv] = currentY;
-        if (pushHistory) {
+        if (pushHistory && !replacePortalHistory) {
           try {
-            history.replaceState({ env: this.currentEnv, scrollY: currentY }, '', '#' + this.currentEnv);
+            const prevHash = this.currentEnv === 'admin'
+              ? '#admin/' + this.admin.activeTab
+              : '#' + this.currentEnv;
+            history.replaceState(
+              { env: this.currentEnv, adminTab: this.currentEnv === 'admin' ? this.admin.activeTab : undefined, scrollY: currentY },
+              '',
+              prevHash
+            );
           } catch (e) {}
         }
       }
@@ -180,9 +249,23 @@
 
       this.currentEnv = targetEnv;
 
+      const targetHash = targetEnv === 'admin'
+        ? '#admin/' + this.admin.activeTab
+        : '#' + targetEnv;
+
       if (!initial && pushHistory) {
         try {
-          history.pushState({ env: targetEnv, scrollY: 0 }, '', '#' + targetEnv);
+          const nextState = {
+            env: targetEnv,
+            adminTab: targetEnv === 'admin' ? this.admin.activeTab : undefined,
+            scrollY: 0
+          };
+          if (replacePortalHistory) {
+            // Substitui a entrada temporária do overlay de Login pela página escolhida (Voltar vai direto à página anterior!)
+            history.replaceState(nextState, '', targetHash);
+          } else {
+            history.pushState(nextState, '', targetHash);
+          }
         } catch (e) {}
       }
 

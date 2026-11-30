@@ -782,9 +782,10 @@ set(key, value) {
       this._initIsolatedAVLDemo();
       this.render(true);
 
-      this.engine.subscribe(() => {
-        if (!document.getElementById('env-engineering').classList.contains('hidden')) {
-          this._refreshLiveVisualsOnly();
+      this.engine.subscribe((eventType, detail) => {
+        const sec = document.getElementById('env-engineering');
+        if (sec && !sec.classList.contains('hidden')) {
+          this._refreshLiveVisualsOnly(eventType, detail);
         }
       });
     }
@@ -801,7 +802,7 @@ set(key, value) {
     deactivate() {
       this.atmosphere.stop();
       this._pauseAVLDemo();
-      this._closeNodeSpotlight();
+      this._closeNodeSpotlight({ fromDeactivate: true });
       this._clearTestTimers();
       this.testsRunning = false;
       if (this.swarm) this.swarm.destroy();
@@ -999,18 +1000,67 @@ set(key, value) {
       }
     }
 
-    _refreshLiveVisualsOnly() {
+    _refreshLiveVisualsOnly(eventType = null, detail = null) {
+      const avl = this.engine.chronologicalTree;
+      const hash = this.engine.patientsById;
+      const pHeap = this.engine.waitingQueue;
+      const dHeap = this.engine.availableDoctors;
+
+      // Atualiza os 4 indicadores numéricos do topo em tempo real
+      const mAvl = document.getElementById('eng-metric-avl');
+      const mAvlSub = document.getElementById('eng-metric-avl-sub');
+      const mPHeap = document.getElementById('eng-metric-pheap');
+      const mDHeap = document.getElementById('eng-metric-dheap');
+      const mHash = document.getElementById('eng-metric-hash');
+      const mHashSub = document.getElementById('eng-metric-hash-sub');
+
+      if (mAvl) mAvl.textContent = String(avl.size);
+      if (mAvlSub) mAvlSub.textContent = `Nós na Árvore AVL (h=${avl.root ? avl.root.height : 0})`;
+      if (mPHeap) mPHeap.textContent = String(pHeap.size());
+      if (mDHeap) mDHeap.textContent = String(dHeap.size());
+      if (mHash) mHash.textContent = String(hash.capacity);
+      if (mHashSub) mHashSub.textContent = `Buckets Hash (FC ${(hash.getLoadFactor()).toFixed(2)})`;
+
+      const pArr = pHeap.toRawArray();
+      const dArr = dHeap.toRawArray();
+
+      // Destaca automaticamente o paciente alterado ao vivo na outra janela!
+      if (detail && detail.highlightPatientId) {
+        this.selectedAvlId = detail.highlightPatientId;
+        const foundIdx = pArr.findIndex((item) => item.id === detail.highlightPatientId);
+        if (foundIdx >= 0) this.selectedPHeapIdx = foundIdx;
+      }
+
       if (this.demoIdx < 0) this._renderDemoAVLPanel();
-      const pArr = this.engine.waitingQueue.toRawArray();
-      const dArr = this.engine.availableDoctors.toRawArray();
+
+      const safePIdx = pArr.length > 0 ? Math.max(0, Math.min(this.selectedPHeapIdx, pArr.length - 1)) : -1;
+      const safeDIdx = dArr.length > 0 ? Math.max(0, Math.min(this.selectedDHeapIdx, dArr.length - 1)) : -1;
+
       const pHeapEl = document.getElementById('eng-patient-heap-viz');
-      if (pHeapEl) pHeapEl.innerHTML = renderBinaryHeapSVG(pArr, 'patient', Math.min(this.selectedPHeapIdx, pArr.length - 1));
+      if (pHeapEl) pHeapEl.innerHTML = renderBinaryHeapSVG(pArr, 'patient', safePIdx);
       const dHeapEl = document.getElementById('eng-doctor-heap-viz');
-      if (dHeapEl) dHeapEl.innerHTML = renderBinaryHeapSVG(dArr, 'doctor', Math.min(this.selectedDHeapIdx, dArr.length - 1));
+      if (dHeapEl) dHeapEl.innerHTML = renderBinaryHeapSVG(dArr, 'doctor', safeDIdx);
       const hashEl = document.getElementById('eng-hash-viz');
-      if (hashEl) hashEl.innerHTML = renderHashTableHTML(this.engine.patientsById, this.hashTrace);
+      if (hashEl) hashEl.innerHTML = renderHashTableHTML(hash, this.hashTrace);
+
+      if (safePIdx >= 0) this._inspectHeapItem('patient', safePIdx);
+      else {
+        const pBox = document.getElementById('eng-pheap-inspector');
+        if (pBox) pBox.innerHTML = '<span style="color:#94A3B8;">PatientMinHeap vazio no momento.</span>';
+      }
+
+      if (safeDIdx >= 0) this._inspectHeapItem('doctor', safeDIdx);
+      else {
+        const dBox = document.getElementById('eng-dheap-inspector');
+        if (dBox) dBox.innerHTML = '<span style="color:#94A3B8;">Nenhum médico disponível no DoctorMinHeap no momento.</span>';
+      }
+
       this._bindHeapClicks();
       this._bindHashChipClicks();
+
+      if (eventType === 'REMOTE_SYNC' && detail && detail.lastMessage && typeof this.toast === 'function') {
+        this.toast('Ao vivo: ' + detail.lastMessage, 'success');
+      }
     }
 
     render(skipSwarm = false) {
@@ -1038,20 +1088,20 @@ set(key, value) {
 
           <div class="eng-metrics-row" data-swarm-layer data-swarm-type="box">
             <div class="eng-metric">
-              <strong>${avl.size}</strong>
-              <span>Nós na Árvore AVL (h=${avl.root ? avl.root.height : 0})</span>
+              <strong id="eng-metric-avl">${avl.size}</strong>
+              <span id="eng-metric-avl-sub">Nós na Árvore AVL (h=${avl.root ? avl.root.height : 0})</span>
             </div>
             <div class="eng-metric">
-              <strong>${pHeap.size()}</strong>
+              <strong id="eng-metric-pheap">${pHeap.size()}</strong>
               <span>Pacientes no Min-Heap</span>
             </div>
             <div class="eng-metric">
-              <strong>${dHeap.size()}</strong>
+              <strong id="eng-metric-dheap">${dHeap.size()}</strong>
               <span>Médicos no Min-Heap</span>
             </div>
             <div class="eng-metric">
-              <strong>${hash.capacity}</strong>
-              <span>Buckets Hash (FC ${(hash.getLoadFactor()).toFixed(2)})</span>
+              <strong id="eng-metric-hash">${hash.capacity}</strong>
+              <span id="eng-metric-hash-sub">Buckets Hash (FC ${(hash.getLoadFactor()).toFixed(2)})</span>
             </div>
             <div class="eng-metric">
               <strong style="color:#EF4444;">0</strong>
@@ -1411,16 +1461,29 @@ set(key, value) {
       this.spotlightTimers = [];
     }
 
-    _closeNodeSpotlight() {
+    isSpotlightOpen() {
+      const overlay = document.getElementById('node-spotlight-overlay');
+      return !!(overlay && overlay.classList.contains('active'));
+    }
+
+    _closeNodeSpotlight(opts = {}) {
       this._clearSpotlightTimers();
       const overlay = document.getElementById('node-spotlight-overlay');
       const cursorsRoot = document.getElementById('spotlight-cursors-root');
+      const wasActive = !!(overlay && overlay.classList.contains('active'));
       if (overlay) overlay.classList.remove('active');
       if (cursorsRoot) cursorsRoot.innerHTML = '';
       if (this.root) {
         this.root.classList.remove('camera-zoomed');
       }
       document.body.style.overflow = '';
+
+      if (wasActive && this._spotlightHistoryPushed) {
+        this._spotlightHistoryPushed = false;
+        if (!opts.fromPopstate && !opts.fromDeactivate) {
+          try { history.back(); } catch (e) {}
+        }
+      }
     }
 
     _spawnSpotlightCursor(root, color, tag, startX, startY) {
@@ -1486,6 +1549,17 @@ set(key, value) {
       }
 
       document.body.style.overflow = 'hidden';
+
+      if (!this._spotlightHistoryPushed) {
+        try {
+          history.pushState(
+            { env: 'engineering', overlay: 'spotlight', scrollY: window.scrollY || 0 },
+            '',
+            '#engineering'
+          );
+          this._spotlightHistoryPushed = true;
+        } catch (e) {}
+      }
 
       stage.innerHTML = `
         <div class="spotlight-orb-wrap" id="sp-orb-wrap">
