@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Relatório Acadêmico — SIGAE WEB (GarridER) | Universidade de Vassouras — Campus Maricá</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body, * { scrollbar-width: none !important; -ms-overflow-style: none !important; }
+    html::-webkit-scrollbar, body::-webkit-scrollbar, *::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Segoe UI', Arial, sans-serif;
+      color: #1D1D1F;
+      background: #FFFFFF;
+      line-height: 1.65;
+      max-width: 940px;
+      margin: 36px auto;
+      padding: 0 28px 60px;
+    }
+    .cover {
+      min-height: 86vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-radius: 26px;
+      border: 1px solid rgba(15, 23, 42, 0.09);
+      background: linear-gradient(180deg, #FBFBFD 0%, #FFFFFF 55%, #F5F7FB 100%);
+      padding: 52px 54px;
+      box-shadow: 0 24px 60px -28px rgba(15, 23, 42, 0.14);
+      page-break-after: always;
+    }
+    .cover-top {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 6px;
+      padding-bottom: 28px;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+    }
+    .cover-univ {
+      font-size: 0.92rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #0F172A;
+    }
+    .cover-campus {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: rgba(0, 113, 227, 0.09);
+      color: #0071E3;
+      font-size: 0.76rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .cover-course {
+      margin-top: 8px;
+      font-size: 0.92rem;
+      color: #52607A;
+      font-weight: 500;
+    }
+    .cover-center {
+      text-align: center;
+      padding: 48px 0;
+    }
+    .cover-brand {
+      display: inline-block;
+      font-size: 1.55rem;
+      font-weight: 600;
+      letter-spacing: -0.04em;
+      margin-bottom: 14px;
+      color: #0F172A;
+    }
+    .cover-brand span { color: #0071E3; font-weight: 800; }
+    .cover-eyebrow {
+      font-size: 0.78rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #0071E3;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .cover h1 {
+      font-size: 2.55rem;
+      font-weight: 700;
+      letter-spacing: -0.035em;
+      line-height: 1.08;
+      margin: 0 0 14px;
+      color: #1D1D1F;
+    }
+    .cover-sub {
+      font-size: 1.08rem;
+      color: #6E6E73;
+      max-width: 600px;
+      margin: 0 auto 38px;
+    }
+    .authors-block {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 22px 28px;
+      border-radius: 18px;
+      background: #FFFFFF;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      box-shadow: 0 10px 26px -14px rgba(15, 23, 42, 0.12);
+    }
+    .authors-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #86868B;
+      margin-bottom: 14px;
+    }
+    .authors-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .author-pill {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #F5F5F7;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: #1D1D1F;
+    }
+    .cover-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 22px;
+      border-top: 1px solid rgba(15, 23, 42, 0.08);
+      font-size: 0.82rem;
+      color: #6E6E73;
+    }
+    h2 { font-size: 1.38rem; color: #0071E3; border-bottom: 1.5px solid #E5E7EB; padding-bottom: 8px; margin-top: 40px; letter-spacing: -0.02em; }
+    h3 { font-size: 1.04rem; margin-top: 20px; }
+    table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 0.85rem; }
+    th, td { border: 1px solid #E2E8F0; padding: 10px 12px; text-align: left; vertical-align: top; }
+    th { background: #F8FAFC; font-weight: 700; color: #334155; }
+    code { background: #F1F5F9; padding: 2px 5px; border-radius: 4px; font-size: 0.84em; }
+    @media print { .no-print { display: none; } body { margin: 0; } .cover { box-shadow: none; } }
+  </style>
+</head>
+<body>
+  <div class="no-print" style="background:#1D1D1F;color:#FFF;padding:12px 20px;border-radius:14px;margin-bottom:24px;display:flex;justify-content:space-between;align-items:center;">
+    <span>Dica: clique em <strong>Imprimir / Salvar PDF</strong> para gerar o PDF oficial de entrega.</span>
+    <button onclick="window.print()" style="padding:8px 18px;border-radius:999px;border:none;background:#0071E3;color:#FFF;font-weight:600;cursor:pointer;">Imprimir / Salvar PDF</button>
+  </div>
+
+  <section class="cover">
+    <div class="cover-top">
+      <div class="cover-univ">Universidade de Vassouras</div>
+      <div class="cover-campus">Campus Maricá</div>
+      <div class="cover-course">Curso de Engenharia de Software · Disciplina: Estrutura de Dados Avançados</div>
+    </div>
+
+    <div class="cover-center">
+      <div class="cover-brand">Garrid<span>ER</span></div>
+      <div class="cover-eyebrow">Relatório Técnico &amp; Decisões Arquiteturais</div>
+      <h1>SIGAE WEB</h1>
+      <p class="cover-sub">Sistema Inteligente de Gerenciamento de Atendimentos de Emergência</p>
+
+      <div class="authors-block">
+        <div class="authors-label">Integrantes</div>
+        <div class="authors-grid">
+          <div class="author-pill">Emily Correia</div>
+          <div class="author-pill">Jonathan M. V. Costa</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cover-footer">
+      <span>Professor: Márcio Garrido</span>
+      <span>Maricá / RJ — Novembro de 2026</span>
+    </div>
+  </section>
+
+  <h2>1. Introdução e Contextualização</h2>
+  <p>Unidades de pronto atendimento operam sob restrições severas de tempo e recursos clínicos. Atender pacientes exclusivamente por ordem de chegada viola a segurança clínica; por outro lado, manter listas lineares não indexadas torna buscas, reclassificações de risco e seleção balanceada de médicos ineficientes à medida que o volume cresce.</p>
+  <p>O <strong>SIGAE WEB (GarridER — Emergency Room)</strong> é uma aplicação web estática de caráter exclusivamente acadêmico que resolve esse problema por meio de uma arquitetura híbrida composta por quatro estruturas de dados implementadas do zero em JavaScript puro, garantindo determinismo, consistência entre estados e complexidade assintótica adequada a cada operação predominante.</p>
+
+  <h2>2. Objetivos e Metodologia</h2>
+  <p>Projetar, implementar, validar e defender tecnicamente um sistema de emergência capaz de: (a) localizar registros por identificador em tempo constante esperado; (b) suportar inserções fora de ordem cronológica preservando percurso ordenado; (c) selecionar o paciente mais urgente respeitando desempates por chegada e ID; (d) atribuir automaticamente o médico disponível com menor carga e maior tempo sem atribuição; e (e) preservar integridade estrutural mesmo sob operações concorrentes, cancelamentos, reclassificações e desfazimentos.</p>
+
+  <h2>3. Seleção das Estruturas, Comparativo e Alternativas Descartadas</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Necessidade &amp; Operações Predominantes</th>
+        <th>Estrutura Escolhida</th>
+        <th>Custo Assintótico &amp; Pior Caso</th>
+        <th>Custo de Manutenção &amp; Empates</th>
+        <th>Alternativa Descartada &amp; Justificativa</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Busca por identificador</strong><br/>Cadastro e consulta direta por ID (Pacientes, Médicos, Atendimentos)</td>
+        <td><strong>Tabela Hash Própria</strong> (<code>CustomHashTable</code> com encadeamento separado e resize &gt; 0,75)</td>
+        <td>Esperado: <code>O(1)</code> em inserção, busca, remoção e atualização. Pior caso: <code>O(n)</code> em colisões extremas.</td>
+        <td>Redimensionamento amortizado para próximo primo quando FC &gt; 0,75. Chaves únicas (IDs sequenciais) eliminam empates.</td>
+        <td><strong>ABB/AVL para ID:</strong> <code>O(log n)</code> com rotações desnecessárias sem demanda de ordenação por ID. <strong>Vetor linear:</strong> <code>O(n)</code>.</td>
+      </tr>
+      <tr>
+        <td><strong>Organização cronológica</strong><br/>Inserções fora de ordem, remoções e percurso cronológico</td>
+        <td><strong>Árvore AVL Própria</strong> (<code>AVLTree</code> com chave composta <code>(arrivalMinutes, id)</code>)</td>
+        <td><code>O(log n)</code> garantido no pior caso para inserção, busca e remoção; percurso ordenado em <code>O(n)</code>.</td>
+        <td>Rotações LL, RR, LR e RL em <code>O(1)</code> preservam <code>FB ∈ {-1,0,+1}</code>. Empates de horário resolvidos pelo menor ID.</td>
+        <td><strong>ABB simples:</strong> degenera para <code>O(n)</code> em entradas crescentes. <strong>Rubro-Negra:</strong> altura máxima 2·log₂(n) vs. 1,44·log₂(n) da AVL.</td>
+      </tr>
+      <tr>
+        <td><strong>Prioridade de pacientes</strong><br/>Seleção do mais urgente, reclassificações e cancelamentos</td>
+        <td><strong>Min-Heap Binário Indexado</strong> (<code>PatientMinHeap</code> + índice Hash interno)</td>
+        <td>Peek <code>O(1)</code>; inserção, extração, reclassificação e cancelamento em <code>O(log n)</code> garantido.</td>
+        <td>Sincronização do <code>indexMap</code> a cada troca (<code>O(1)</code>). Empates: Risco → Chegada mais antiga → Menor ID.</td>
+        <td><strong>Heap simples sem índice:</strong> reclassificação e cancelamento exigiriam busca linear <code>O(n)</code>. <strong>Lista ordenada:</strong> inserção <code>O(n)</code>.</td>
+      </tr>
+      <tr>
+        <td><strong>Distribuição de médicos</strong><br/>Escolha do médico disponível menos carregado e mudança de disponibilidade</td>
+        <td><strong>Min-Heap Binário Indexado</strong> (<code>DoctorMinHeap</code>)</td>
+        <td>Peek <code>O(1)</code>; inserção, extração e alteração de disponibilidade em <code>O(log k)</code> garantido.</td>
+        <td>Apenas médicos <em>Disponíveis</em> permanecem no heap. Empates: Menor nº concluídas → Maior tempo sem atribuição (<code>-1</code> vence) → Menor ID.</td>
+        <td><strong>Varredura linear:</strong> <code>O(k)</code> em toda chamada; o Min-Heap escala em <code>O(log k)</code> e unifica o motor de prioridades.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>4. Regras de Negócio, Desempates e Políticas de Consistência</h2>
+  <ul>
+    <li><strong>Prioridade clínica soberana:</strong> a seleção de médicos nunca se sobrepõe à prioridade dos pacientes (1 - Emergência até 5 - Não urgente).</li>
+    <li><strong>Incremento de carga:</strong> <code>completedCount</code> só é incrementado em <code>completeAttendance()</code>. Cancelamentos e desfazimentos nunca incrementam o contador.</li>
+    <li><strong>Política de Cancelamento vs. Desfazimento:</strong> no <em>Cancelamento</em> de atendimento ativo, o paciente vai para <code>Cancelado</code> e o médico retorna a <code>Disponível</code> preservando sua última ordem de atribuição. No <em>Desfazimento</em> (<code>undoCall</code>), o paciente retorna à fila com ID, horário e risco originais (sem duplicação) e o médico tem <code>lastAssignedOrder</code> restaurado ao valor anterior.</li>
+    <li><strong>Ausência de médico disponível:</strong> a operação é rejeitada antes de qualquer <code>extractMin()</code>, preservando a fila intacta.</li>
+  </ul>
+
+  <h2>5. Evidências de Testes Executados</h2>
+  <p>Todos os 6 testes obrigatórios são executados ao vivo em instâncias isoladas do <code>SIGAEEngine</code> (aba <strong>Engenharia e TI</strong>), validando automaticamente os 5 invariantes estruturais:</p>
+  <table>
+    <thead>
+      <tr><th>Código</th><th>Cenário Validado</th><th>Resultado Observado</th><th>Status</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>TESTE 01</strong></td><td>Ordem clínica e desempates (Risco → Chegada → ID)</td><td>5 pacientes fora de ordem chamados exatamente na ordem determinística esperada.</td><td style="color:#15803D;font-weight:700;">APROVADO</td></tr>
+      <tr><td><strong>TESTE 02</strong></td><td>Desempates médicos (Carga → Última atribuição → Menor ID)</td><td>3 médicos com 0 concluídas validados em menor ID, maior tempo sem atribuição e menor carga.</td><td style="color:#15803D;font-weight:700;">APROVADO</td></tr>
+      <tr><td><strong>TESTE 03</strong></td><td>Atendimentos simultâneos, indisponibilidade e distribuição</td><td>Exclusividade simultânea, bloqueio de indisponibilização ativa e equilíbrio de carga comprovados.</td><td style="color:#15803D;font-weight:700;">APROVADO</td></tr>
+      <tr><td><strong>TESTE 04</strong></td><td>Ausência de médico disponível preserva fila</td><td>Chamada rejeitada antes de <code>extractMin()</code> mantendo 100% da fila intacta.</td><td style="color:#15803D;font-weight:700;">APROVADO</td></tr>
+      <tr><td><strong>TESTE 05</strong></td><td>Busca O(1), reclassificação, cancelamento e desfazimento</td><td>Zero duplicações e zero registros órfãos; restauração integral de carga e fila.</td><td style="color:#15803D;font-weight:700;">APROVADO</td></tr>
+      <tr><td><strong>TESTE 06</strong></td><td>Casos adversos: 120 inserções ordenadas AVL + colisões Hash</td><td>Altura AVL mantida ≤ 9 (vs. 120 em ABB), resize automático Hash e 60 reclassificações íntegras.</td><td style="color:#15803D;font-weight:700;">APROVADO</td></tr>
+    </tbody>
+  </table>
+
+  <h2>6. Limitações e Conclusão</h2>
+  <p>Por ser uma simulação exclusivamente acadêmica executada localmente no navegador, os dados residem em memória durante a sessão e todos os registros são fictícios, sem finalidade clínica ou assistencial. A combinação <strong>CustomHashTable + AVLTree + PatientMinHeap + DoctorMinHeap</strong> atende integralmente a todos os requisitos do SIGAE WEB com zero bibliotecas externas nos algoritmos centrais.</p>
+</body>
+</html>

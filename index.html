@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GarridER — Emergency Room | SIGAE WEB</title>
+  <meta name="description" content="GarridER — Emergency Room (SIGAE WEB): Sistema Inteligente de Gerenciamento de Atendimentos de Emergência desenvolvido em JavaScript puro para a Universidade de Vassouras." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230A0F1A'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Arial,sans-serif' font-weight='800' font-size='26' fill='%233B82F6'%3EER%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="env-institutional">
+
+  <!-- ========================================================================
+       CABEÇALHO FIXO COM LOGOMARCA PURAMENTE TIPOGRÁFICA + LOGIN + MENU HAMBÚRGUER
+       ======================================================================== -->
+  <header class="site-header" id="site-header">
+    <a href="#" class="brand-lockup" id="header-brand-btn" aria-label="GarridER Emergency Room — Início">
+      <div class="brand-wordmark">
+        <span class="brand-garrid">Garrid</span><span class="brand-er">ER</span>
+      </div>
+      <div class="brand-sub" aria-hidden="true">
+        <span>E</span><span>M</span><span>E</span><span>R</span><span>G</span><span>E</span><span>N</span><span>C</span><span>Y</span>
+        <span class="sub-gap"></span>
+        <span>R</span><span>O</span><span>O</span><span>M</span>
+      </div>
+    </a>
+
+    <div class="header-actions">
+      <div class="env-pill hidden" id="header-env-pill">
+        <span class="dot"></span>
+        <span id="header-env-pill-text">Ambiente</span>
+      </div>
+      <button type="button" class="btn-header-ghost hidden" id="header-home-btn">Institucional</button>
+      <button type="button" class="btn-login-trigger" id="header-login-btn">
+        <span>Login</span>
+        <span aria-hidden="true">→</span>
+      </button>
+
+      <!-- Menu Hambúrguer (3 tracinhos) ao lado de Login no Institucional -->
+      <div class="header-menu-wrap" id="header-menu-wrap">
+        <button type="button" class="btn-hamburger" id="header-menu-btn" aria-label="Capítulos da página inicial" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+        <nav class="chapter-dropdown" id="chapter-dropdown" aria-label="Navegação por capítulos">
+          <div class="chapter-dropdown-head">NAVEGAR PELA APRESENTAÇÃO</div>
+          <button type="button" class="chapter-dot active" data-progress="0"><span class="label">01 · Abertura</span><span class="pip"></span></button>
+          <button type="button" class="chapter-dot" data-progress="0.49"><span class="label">02 · O Tempo é Essencial</span><span class="pip"></span></button>
+          <button type="button" class="chapter-dot" data-progress="0.69"><span class="label">03 · A Urgência Vem Primeiro</span><span class="pip"></span></button>
+          <button type="button" class="chapter-dot" data-progress="0.84"><span class="label">04 · Estruturas Próprias</span><span class="pip"></span></button>
+          <button type="button" class="chapter-dot" data-progress="0.985"><span class="label">05 · Comece a Operar</span><span class="pip"></span></button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       PORTAL DE LOGIN IMERSIVO (REATIVO AO AMBIENTE EM FOCO)
+       ======================================================================== -->
+  <div class="portal-overlay" id="portal-overlay" data-preview="admin" role="dialog" aria-modal="true" aria-label="Acesso aos ambientes GarridER">
+    <canvas id="portal-canvas"></canvas>
+    <div class="portal-vignette"></div>
+
+    <div class="portal-top">
+      <div class="brand-lockup portal-brand">
+        <div class="brand-wordmark">
+          <span class="brand-garrid">Garrid</span><span class="brand-er">ER</span>
+        </div>
+        <div class="brand-sub" aria-hidden="true">
+          <span>E</span><span>M</span><span>E</span><span>R</span><span>G</span><span>E</span><span>N</span><span>C</span><span>Y</span>
+          <span class="sub-gap"></span>
+          <span>R</span><span>O</span><span>O</span><span>M</span>
+        </div>
+      </div>
+      <button type="button" class="portal-close" id="portal-close-btn">Fechar · ESC</button>
+    </div>
+
+    <div class="portal-stage">
+      <div>
+        <div class="portal-eyebrow">ACESSO DIRETO AOS AMBIENTES · SIGAE WEB</div>
+        <div class="portal-nav-list">
+          <button type="button" class="portal-env-row is-focused" data-env="admin">
+            <div class="portal-env-left">
+              <span class="portal-env-index">01</span>
+              <span class="portal-env-name">Administração</span>
+            </div>
+            <span class="portal-env-enter">Entrar agora →</span>
+          </button>
+
+          <button type="button" class="portal-env-row" data-env="engineering">
+            <div class="portal-env-left">
+              <span class="portal-env-index">02</span>
+              <span class="portal-env-name">Engenharia e TI</span>
+            </div>
+            <span class="portal-env-enter">Abrir laboratório →</span>
+          </button>
+
+          <button type="button" class="portal-env-row" data-env="docs">
+            <div class="portal-env-left">
+              <span class="portal-env-index">03</span>
+              <span class="portal-env-name">Documentação</span>
+            </div>
+            <span class="portal-env-enter">Acessar acervo →</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="portal-preview-stage">
+        <div class="portal-preview-tag" id="portal-preview-tag">AMBIENTE 01</div>
+        <h2 class="portal-preview-title" id="portal-preview-title">Administração &amp; Operação de Emergência</h2>
+        <p class="portal-preview-desc" id="portal-preview-desc"></p>
+        <div class="portal-preview-metrics" id="portal-preview-metrics"></div>
+      </div>
+    </div>
+
+    <div class="portal-bottom">
+      <span>Acesso demonstrativo acadêmico (sem servidor de autenticação) · Todos os ambientes compartilham o mesmo núcleo SIGAE WEB</span>
+      <button type="button" id="portal-reduce-motion" style="background:none;border:1px solid currentColor;color:inherit;opacity:0.78;padding:6px 14px;border-radius:999px;font-family:var(--font-mono);font-size:0.72rem;cursor:pointer;">
+        Animações: Completas
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       AMBIENTE 1 — SITE INSTITUCIONAL EXTERNO (5 ATOS LIMPOS, ZERO SOBREPOSIÇÃO)
+       ======================================================================== -->
+  <main id="env-institutional">
+    <div class="story-track" id="story-track">
+      <div class="story-viewport" id="story-viewport">
+        <canvas id="story-canvas"></canvas>
+
+        <!-- ATO 1: ABERTURA + MORPH GARRIDER -> EMERGENCY / ROOM -->
+        <section class="story-scene interactive" id="scene-hero" style="opacity:1;">
+          <div class="hero-intro-ui" id="hero-intro-ui">
+            <div class="hero-kicker">SISTEMA INTELIGENTE DE PRONTO ATENDIMENTO · SIGAE WEB</div>
+            <div></div>
+            <div class="hero-bottom-bar">
+              <p class="hero-lead">Triagem determinística, fila prioritária clínica e equilíbrio de carga médica construídos sobre estruturas de dados próprias.</p>
+              <div class="hero-cta-row">
+                <button type="button" class="btn-primary-cinematic" data-open-portal>Acessar Plataforma →</button>
+                <button type="button" class="btn-outline-cinematic" data-go-env="engineering">Laboratório de Engenharia</button>
+              </div>
+              <div class="scroll-cue">
+                <span>Role para explorar</span>
+                <span class="scroll-cue-line"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="morph-stage" aria-label="GarridER — Emergency Room">
+            <div class="morph-anchor">
+              <div class="morph-word" id="morph-garrid">Garrid</div>
+
+              <div class="morph-word" id="morph-line-e">
+                <span class="morph-anchor-letter" id="morph-e-anchor">E</span><span class="morph-tail" id="morph-e-tail"><span class="morph-tail-char">M</span><span class="morph-tail-char">E</span><span class="morph-tail-char">R</span><span class="morph-tail-char">G</span><span class="morph-tail-char">E</span><span class="morph-tail-char">N</span><span class="morph-tail-char">C</span><span class="morph-tail-char">Y</span></span>
+              </div>
+
+              <div class="morph-word" id="morph-line-r">
+                <span class="morph-anchor-letter" id="morph-r-anchor">R</span><span class="morph-tail" id="morph-r-tail"><span class="morph-tail-char">O</span><span class="morph-tail-char">O</span><span class="morph-tail-char">M</span></span>
+              </div>
+
+              <div class="morph-caption" id="morph-caption">PRIORIDADE CLÍNICA · ESCALA JUSTA · CONSISTÊNCIA TOTAL</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ATO 2: O TEMPO É ESSENCIAL (CRONÓGRAFO METÁLICO FLUIDO) -->
+        <section class="story-scene" id="scene-time">
+          <div class="time-grid">
+            <div class="time-copy">
+              <div class="scene-eyebrow">02 · PRECISÃO TEMPORAL EM EMERGÊNCIAS</div>
+              <h2 class="scene-display-title">O tempo é essencial.</h2>
+              <p class="time-statement">Em uma emergência, a ordem de chegada não pode ser a única regra. O risco vem primeiro.</p>
+
+              <div class="time-steps">
+                <div class="time-step-item">
+                  <span class="time-step-num">01</span>
+                  <p><strong>Gravidade comanda a fila:</strong> casos críticos avançam imediatamente sobre chegadas mais antigas de menor risco.</p>
+                </div>
+                <div class="time-step-item">
+                  <span class="time-step-num">02</span>
+                  <p><strong>Desempates determinísticos:</strong> em igualdade de risco, vence o menor horário de chegada; persistindo, o menor identificador.</p>
+                </div>
+                <div class="time-step-item">
+                  <span class="time-step-num">03</span>
+                  <p><strong>Escala médica equilibrada:</strong> cada chamada escolhe automaticamente o médico disponível com menor carga concluída.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="chronograph-stage">
+              <canvas id="chronograph-canvas" width="460" height="460" aria-label="Cronógrafo analógico de precisão"></canvas>
+              <div class="chrono-readout">
+                <span>TEMPO DE RESPOSTA</span>
+                <strong id="chrono-seconds-val">00:00.00</strong>
+                <span>SINCRONIZADO AO SCROLL</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ATO 3: A URGÊNCIA VEM PRIMEIRO (5 NÍVEIS + MONITOR MULTIPARAMÉTRICO + PULSEIRA) -->
+        <section class="story-scene" id="scene-risk">
+          <div class="risk-grid">
+            <div class="risk-visual-column">
+              <div class="scene-eyebrow">03 · CLASSIFICAÇÃO DE RISCO EM 5 NÍVEIS</div>
+              <h2 class="outline-title">A urgência <span class="solid-fill">vem primeiro.</span></h2>
+
+              <div class="clinical-triage-device" id="clinical-triage-device">
+                <div class="clinical-monitor-screen">
+                  <div class="triage-device-top">
+                    <span>MONITOR MULTIPARAMÉTRICO · TRIAGEM</span>
+                    <span class="triage-live-badge">
+                      <span class="pulse-dot"></span>
+                      <span id="triage-bpm-val">NÍVEL 1</span>
+                    </span>
+                  </div>
+                  <div class="triage-vitals-strip">
+                    <div class="vital-cell"><span>FC (BPM)</span><strong id="vital-bpm" style="color:#E11D48;">138</strong></div>
+                    <div class="vital-cell"><span>SpO₂</span><strong id="vital-spo2">89%</strong></div>
+                    <div class="vital-cell"><span>PA (mmHg)</span><strong id="vital-bp">85/50</strong></div>
+                  </div>
+                  <canvas id="triage-ecg-canvas" width="440" height="98" aria-label="Traçado de eletrocardiograma dinâmico"></canvas>
+                </div>
+
+                <div class="wristband-showcase">
+                  <div class="wristband-strap" id="wristband-strap">
+                    <span class="wristband-clasp"></span>
+                    <span class="wristband-label" id="wristband-label-text">RISCO 1 · EMERGÊNCIA</span>
+                    <span class="wristband-barcode" aria-hidden="true"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="risk-levels-stack">
+              <div class="risk-story-item active" style="--item-color:#E11D48;">
+                <div class="risk-story-badge">1</div>
+                <div class="risk-story-text">
+                  <h4>Emergência</h4>
+                  <p>Prioridade máxima absoluta no Min-Heap clínico — intervenção imediata.</p>
+                </div>
+              </div>
+              <div class="risk-story-item" style="--item-color:#EA580C;">
+                <div class="risk-story-badge">2</div>
+                <div class="risk-story-text">
+                  <h4>Muito urgente</h4>
+                  <p>Gravidade elevada com prioridade logo após emergências imediatas.</p>
+                </div>
+              </div>
+              <div class="risk-story-item" style="--item-color:#D97706;">
+                <div class="risk-story-badge">3</div>
+                <div class="risk-story-text">
+                  <h4>Urgente</h4>
+                  <p>Quadro agudo estável que requer avaliação clínica estruturada.</p>
+                </div>
+              </div>
+              <div class="risk-story-item" style="--item-color:#16A34A;">
+                <div class="risk-story-badge">4</div>
+                <div class="risk-story-text">
+                  <h4>Pouco urgente</h4>
+                  <p>Condição de baixa complexidade sem ameaça imediata.</p>
+                </div>
+              </div>
+              <div class="risk-story-item" style="--item-color:#2563EB;">
+                <div class="risk-story-badge">5</div>
+                <div class="risk-story-text">
+                  <h4>Não urgente</h4>
+                  <p>Demanda de rotina ordenada de forma justa após os níveis prioritários.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ATO 4: QUATRO ESTRUTURAS IMPLEMENTADAS DO ZERO -->
+        <section class="story-scene" id="scene-arch">
+          <div class="arch-xray-wrap">
+            <div class="arch-xray-head">
+              <div>
+                <div class="scene-eyebrow" style="margin-bottom:10px;">04 · ENGENHARIA COMPUTACIONAL PRÓPRIA</div>
+                <h2>Quatro estruturas implementadas do zero em harmonia.</h2>
+              </div>
+              <p>Zero bibliotecas prontas substituindo algoritmos centrais. Cada operação usa a estrutura assintoticamente mais adequada ao pronto atendimento.</p>
+            </div>
+
+            <div class="arch-pillars-grid">
+              <article class="arch-pillar">
+                <span class="arch-complexity">O(1) esperado</span>
+                <h3>CustomHashTable</h3>
+                <p>Busca instantânea por identificador com encadeamento separado e redimensionamento para próximo primo quando o fator de carga excede 0,75.</p>
+                <div class="arch-pillar-foot">ÍNDICE DE IDs · COLISÕES TRATADAS</div>
+              </article>
+
+              <article class="arch-pillar">
+                <span class="arch-complexity">O(log n) garantido</span>
+                <h3>AVLTree Cronológica</h3>
+                <p>Mantém todos os pacientes ordenados por (horário, ID) mesmo quando cadastrados fora de ordem, usando rotações LL, RR, LR e RL.</p>
+                <div class="arch-pillar-foot">ALTURA BALANCEADA · FB ∈ {-1, 0, +1}</div>
+              </article>
+
+              <article class="arch-pillar">
+                <span class="arch-complexity">O(log n) indexado</span>
+                <h3>PatientMinHeap</h3>
+                <p>Extrai o paciente mais grave em O(log n) e reclassifica ou cancela qualquer registro no meio da fila sem varredura linear nem duplicação.</p>
+                <div class="arch-pillar-foot">RISCO → CHEGADA → MENOR ID</div>
+              </article>
+
+              <article class="arch-pillar">
+                <span class="arch-complexity">O(log k) justo</span>
+                <h3>DoctorMinHeap</h3>
+                <p>Distribui chamadas exclusivamente entre médicos disponíveis priorizando menor carga concluída e maior tempo sem atribuição.</p>
+                <div class="arch-pillar-foot">CARGA → ÚLTIMA ATRIBUIÇÃO → ID</div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- ATO 5: ENCERRAMENTO MONUMENTAL -->
+        <section class="story-scene" id="scene-finale">
+          <div class="finale-wrap">
+            <div class="scene-eyebrow">05 · GARRIDER — EMERGENCY ROOM · SIGAE WEB</div>
+            <h2 class="finale-monument">Comece a operar <span>o agora.</span></h2>
+            <p class="finale-sub">
+              Explore a central clínica administrativa com dados reais das estruturas, entre no laboratório Dark Tech com Swarm Rebuild ou consulte a documentação completa de entrega.
+            </p>
+            <div class="finale-cta-grid">
+              <button type="button" class="btn-finale-primary" data-open-portal>Abrir Portal de Acesso →</button>
+              <button type="button" class="btn-finale-secondary" data-go-env="admin">Administração</button>
+              <button type="button" class="btn-finale-secondary" data-go-env="engineering">Engenharia e TI</button>
+              <button type="button" class="btn-finale-secondary" data-go-env="docs">Documentação</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- ========================================================================
+       AMBIENTE 2 — ADMINISTRAÇÃO CLÍNICA
+       ======================================================================== -->
+  <section id="env-admin" class="hidden" aria-label="Ambiente Administrativo">
+    <canvas id="admin-bg-canvas"></canvas>
+    <div class="admin-container" id="admin-dynamic-root"></div>
+  </section>
+
+  <!-- ========================================================================
+       AMBIENTE 3 — ENGENHARIA E TI (DARK TECH + SWARM REBUILD + NODE SPOTLIGHT)
+       ======================================================================== -->
+  <section id="env-engineering" class="hidden" aria-label="Ambiente de Engenharia e TI">
+    <canvas id="eng-atmosphere-canvas"></canvas>
+    <div id="swarm-cursor-layer"></div>
+    <div class="eng-container" id="eng-dynamic-root"></div>
+
+    <!-- Zoom Cinematográfico de Nó com Cursores Escrevendo ao Vivo -->
+    <div class="node-spotlight-overlay" id="node-spotlight-overlay" role="dialog" aria-modal="true" aria-label="Inspeção ampliada do nó">
+      <button type="button" class="spotlight-close-btn" id="spotlight-close-btn">Fechar Zoom · ESC</button>
+      <div id="spotlight-cursors-root"></div>
+      <div class="node-spotlight-stage" id="node-spotlight-stage"></div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       AMBIENTE 4 — DOCUMENTAÇÃO EDITORIAL (COM PARTÍCULAS 3D CLÍNICAS AO FUNDO)
+       ======================================================================== -->
+  <section id="env-docs" class="hidden" aria-label="Ambiente de Documentação">
+    <canvas id="docs-bg-canvas"></canvas>
+    <div class="docs-container" id="docs-dynamic-root"></div>
+  </section>
+
+  <!-- Toast Stack & Modal de Confirmação -->
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+
+  <div class="confirm-backdrop hidden" id="confirm-backdrop" role="alertdialog" aria-modal="true">
+    <div class="confirm-dialog">
+      <h3 id="confirm-title" style="font-family:var(--font-display);font-size:1.25rem;">Confirmar operação</h3>
+      <p id="confirm-message" style="font-size:0.9rem;color:var(--ink-muted);line-height:1.55;"></p>
+      <div class="confirm-actions">
+        <button type="button" class="btn-op btn-op-sm btn-op-ghost" id="confirm-cancel-btn">Cancelar</button>
+        <button type="button" class="btn-op btn-op-sm btn-op-dark" id="confirm-ok-btn">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts 100% próprios, zero bibliotecas externas -->
+  <script src="js/structures.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/tests.js"></script>
+  <script src="js/institutional.js"></script>
+  <script src="js/admin.js"></script>
+  <script src="js/engineering.js"></script>
+  <script src="js/docs.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
