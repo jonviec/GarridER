@@ -81,9 +81,13 @@
       const doctors = this.doctorsById.values().map((d) => ({ ...d }));
       const attendances = this.attendancesById.values().map((a) => ({ ...a }));
       let hiPatId = null;
+      let hiDocId = null;
       if (detail) {
         if (detail.patient && typeof detail.patient.id === 'number') hiPatId = detail.patient.id;
         else if (typeof detail.id === 'number' && detail.arrivalMinutes !== undefined) hiPatId = detail.id;
+
+        if (detail.doctor && typeof detail.doctor.id === 'number') hiDocId = detail.doctor.id;
+        else if (typeof detail.id === 'number' && detail.license !== undefined) hiDocId = detail.id;
       }
       return {
         version: 1,
@@ -92,6 +96,7 @@
         lastEventType: eventType,
         lastMessage: this.logs.length > 0 ? this.logs[0].message : '',
         highlightPatientId: hiPatId,
+        highlightDoctorId: hiDocId,
         patientSeq: this.patientSeq,
         doctorSeq: this.doctorSeq,
         attendanceSeq: this.attendanceSeq,
@@ -155,7 +160,8 @@
         this._notify('REMOTE_SYNC', {
           lastEventType: snap.lastEventType,
           lastMessage: snap.lastMessage,
-          highlightPatientId: snap.highlightPatientId || null
+          highlightPatientId: snap.highlightPatientId || null,
+          highlightDoctorId: snap.highlightDoctorId || null
         });
       }
       return true;

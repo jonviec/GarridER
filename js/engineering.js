@@ -612,15 +612,17 @@ set(key, value) {
         ${nodes.map((n) => {
           const isHi = highlightId !== null && n.id === highlightId;
           const rColor = risks[n.risk] ? risks[n.risk].color : '#3B82F6';
-          const shortName = n.name.split(' ')[0].slice(0, 9);
+          const shortName = n.name.split(' ')[0].slice(0, 8);
           return `
-            <g class="viz-anim-item viz-node-clickable" data-inspect-avl="${n.id}" transform="translate(${n.x}, ${n.y})">
-              <g class="${isHi ? 'avl-demo-node-inner' : ''}">
-                ${isHi ? `<circle class="node-pulse-ring" r="45" fill="none" stroke="#EF4444" stroke-width="2.5"/>` : ''}
-                <circle r="42" fill="${isHi ? '#1D1224' : '#0B0E16'}" stroke="${isHi ? '#EF4444' : rColor}" stroke-width="${isHi ? 3.2 : 2.2}"/>
-                <text y="-12" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700">${n.arrivalTime}</text>
-                <text y="4" text-anchor="middle" fill="#CBD5E1" font-family="Space Grotesk, sans-serif" font-size="10.5">#${n.id} ${esc(shortName)}</text>
-                <text y="20" text-anchor="middle" fill="${Math.abs(n.bf) > 1 ? '#EF4444' : '#60A5FA'}" font-family="JetBrains Mono, monospace" font-size="9">h=${n.height} · FB=${n.bf >= 0 ? '+' + n.bf : n.bf}</text>
+            <g class="viz-anim-item viz-node-clickable" data-inspect-avl="${n.id}" data-node-id="${n.id}" data-x="${n.x}" data-y="${n.y}" transform="translate(${n.x}, ${n.y})">
+              <g class="viz-node-mover">
+                <g class="${isHi ? 'viz-node-live-flash' : ''}">
+                  ${isHi ? `<circle class="node-pulse-ring" r="46" fill="none" stroke="${rColor}" stroke-width="2.6"/>` : ''}
+                  <circle r="43" fill="${isHi ? '#1A1120' : '#0B0E16'}" stroke="${rColor}" stroke-width="${isHi ? 3.4 : 2.2}"/>
+                  <text y="-15" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700">${n.arrivalTime} · R${n.risk}</text>
+                  <text y="2" text-anchor="middle" fill="#CBD5E1" font-family="Space Grotesk, sans-serif" font-size="10.5">#${n.id} ${esc(shortName)}</text>
+                  <text y="19" text-anchor="middle" fill="${Math.abs(n.bf) > 1 ? '#EF4444' : '#60A5FA'}" font-family="JetBrains Mono, monospace" font-size="8.8">h=${n.height} · FB=${n.bf >= 0 ? '+' + n.bf : n.bf}</text>
+                </g>
               </g>
             </g>
           `;
@@ -681,25 +683,33 @@ set(key, value) {
           if (mode === 'patient') {
             const firstName = item.name.split(' ')[0].slice(0, 9);
             return `
-              <g class="viz-anim-item viz-node-clickable" ${attrName}="${i}" transform="translate(${c.x}, ${c.y})">
-                ${(isRoot || isSel) ? `<circle class="node-pulse-ring" r="${radius + 3}" fill="none" stroke="#EF4444" stroke-width="2"/>` : ''}
-                <circle r="${radius}" fill="${isRoot ? '#1A0B0E' : '#0B0E16'}" stroke="${stroke}" stroke-width="${(isRoot || isSel) ? 3.2 : 2.2}"/>
-                <text y="-16" text-anchor="middle" fill="${isRoot ? '#FCA5A5' : '#94A3B8'}" font-family="JetBrains Mono, monospace" font-size="9.5">[${i}]${isRoot ? ' TOPO' : ''}</text>
-                <text y="0" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700">R${item.risk} · ${item.arrivalTime}</text>
-                <text y="16" text-anchor="middle" fill="#CBD5E1" font-family="Space Grotesk, sans-serif" font-size="10">#${item.id} ${esc(firstName)}</text>
+              <g class="viz-anim-item viz-node-clickable" ${attrName}="${i}" data-node-id="${item.id}" data-x="${c.x}" data-y="${c.y}" transform="translate(${c.x}, ${c.y})">
+                <g class="viz-node-mover">
+                  <g class="${isSel ? 'viz-node-live-flash' : ''}">
+                    ${(isRoot || isSel) ? `<circle class="node-pulse-ring" r="${radius + 3}" fill="none" stroke="${stroke}" stroke-width="2.4"/>` : ''}
+                    <circle r="${radius}" fill="${isRoot ? '#1A0B0E' : '#0B0E16'}" stroke="${stroke}" stroke-width="${(isRoot || isSel) ? 3.2 : 2.2}"/>
+                    <text y="-16" text-anchor="middle" fill="${isRoot ? '#FCA5A5' : '#94A3B8'}" font-family="JetBrains Mono, monospace" font-size="9.5">[${i}]${isRoot ? ' TOPO' : ''}</text>
+                    <text y="0" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700">R${item.risk} · ${item.arrivalTime}</text>
+                    <text y="16" text-anchor="middle" fill="#CBD5E1" font-family="Space Grotesk, sans-serif" font-size="10">#${item.id} ${esc(firstName)}</text>
+                  </g>
+                </g>
               </g>
             `;
           } else {
             const shortDoc = item.name.replace(/^Dr[a]?\.\s*/i, '').split(' ')[0].slice(0, 9);
             const ordTxt = item.lastAssignedOrder === -1 ? 'nunca' : `ord ${item.lastAssignedOrder}`;
             return `
-              <g class="viz-anim-item viz-node-clickable" ${attrName}="${i}" transform="translate(${c.x}, ${c.y})">
-                ${(isRoot || isSel) ? `<circle class="node-pulse-ring" r="${radius + 3}" fill="none" stroke="#EF4444" stroke-width="2"/>` : ''}
-                <circle r="${radius}" fill="${isRoot ? '#1A0B0E' : '#0B0E16'}" stroke="${stroke}" stroke-width="${(isRoot || isSel) ? 3.2 : 2.2}"/>
-                <text y="-18" text-anchor="middle" fill="${isRoot ? '#FCA5A5' : '#94A3B8'}" font-family="JetBrains Mono, monospace" font-size="9">[${i}]${isRoot ? ' TOPO' : ''}</text>
-                <text y="-3" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">${item.completedCount} concl.</text>
-                <text y="11" text-anchor="middle" fill="#93C5FD" font-family="JetBrains Mono, monospace" font-size="9">${ordTxt}</text>
-                <text y="25" text-anchor="middle" fill="#CBD5E1" font-family="Space Grotesk, sans-serif" font-size="9.5">M#${item.id} ${esc(shortDoc)}</text>
+              <g class="viz-anim-item viz-node-clickable" ${attrName}="${i}" data-node-id="${item.id}" data-x="${c.x}" data-y="${c.y}" transform="translate(${c.x}, ${c.y})">
+                <g class="viz-node-mover">
+                  <g class="${isSel ? 'viz-node-live-flash' : ''}">
+                    ${(isRoot || isSel) ? `<circle class="node-pulse-ring" r="${radius + 3}" fill="none" stroke="${stroke}" stroke-width="2.4"/>` : ''}
+                    <circle r="${radius}" fill="${isRoot ? '#1A0B0E' : '#0B0E16'}" stroke="${stroke}" stroke-width="${(isRoot || isSel) ? 3.2 : 2.2}"/>
+                    <text y="-18" text-anchor="middle" fill="${isRoot ? '#FCA5A5' : '#94A3B8'}" font-family="JetBrains Mono, monospace" font-size="9">[${i}]${isRoot ? ' TOPO' : ''}</text>
+                    <text y="-3" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">${item.completedCount} concl.</text>
+                    <text y="11" text-anchor="middle" fill="#93C5FD" font-family="JetBrains Mono, monospace" font-size="9">${ordTxt}</text>
+                    <text y="25" text-anchor="middle" fill="#CBD5E1" font-family="Space Grotesk, sans-serif" font-size="9.5">M#${item.id} ${esc(shortDoc)}</text>
+                  </g>
+                </g>
               </g>
             `;
           }
@@ -1000,13 +1010,189 @@ set(key, value) {
       }
     }
 
+    _captureSVGNodeCoords(containerEl) {
+      const coords = {};
+      if (!containerEl) return coords;
+      containerEl.querySelectorAll('g[data-node-id]').forEach((g) => {
+        const id = g.getAttribute('data-node-id');
+        const x = parseFloat(g.getAttribute('data-x'));
+        const y = parseFloat(g.getAttribute('data-y'));
+        if (id !== null && !isNaN(x) && !isNaN(y)) {
+          coords[id] = { x, y };
+        }
+      });
+      return coords;
+    }
+
+    _animateSVGFLIP(containerEl, prevCoords, highlightId = null) {
+      if (!containerEl || document.body.classList.contains('reduced-motion')) return;
+      const hadPrev = Object.keys(prevCoords).length > 0;
+      const toGlide = [];
+
+      containerEl.querySelectorAll('g[data-node-id]').forEach((g) => {
+        const id = g.getAttribute('data-node-id');
+        const newX = parseFloat(g.getAttribute('data-x'));
+        const newY = parseFloat(g.getAttribute('data-y'));
+        const mover = g.querySelector('.viz-node-mover');
+        if (!mover || isNaN(newX) || isNaN(newY)) return;
+
+        if (prevCoords[id]) {
+          const dx = prevCoords[id].x - newX;
+          const dy = prevCoords[id].y - newY;
+          if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) {
+            mover.style.transition = 'none';
+            mover.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
+            toGlide.push(mover);
+          }
+        } else if (hadPrev) {
+          // Nó recém-adicionado surge com pop suave
+          mover.classList.add('avl-demo-node-inner');
+        }
+
+        if (highlightId !== null && String(highlightId) === String(id)) {
+          mover.classList.add('viz-node-live-flash');
+        }
+      });
+
+      if (toGlide.length > 0) {
+        // Força reflow para registrar o ponto de origem antes de deslizar fluidamente
+        void containerEl.getBoundingClientRect();
+        requestAnimationFrame(() => {
+          toGlide.forEach((mover) => {
+            mover.style.transition = 'transform 0.82s cubic-bezier(0.22, 1, 0.36, 1)';
+            mover.style.transform = 'translate(0px, 0px)';
+          });
+        });
+      }
+    }
+
+    _updateOpenSpotlightLive() {
+      if (!this.isSpotlightOpen() || !this.activeSpotlightMeta) return;
+      const { type, id } = this.activeSpotlightMeta;
+      const risks = global.GARRID_RISK_LEVELS;
+
+      let cfg = null;
+      if (type === 'avl') {
+        const p = this.engine.patientsById.get(id);
+        const info = this._findAVLNodeInfo(this.engine.chronologicalTree.toSnapshot(), id);
+        if (p && info) {
+          const n = info.node;
+          const rInfo = risks[p.risk];
+          cfg = {
+            color: rInfo.color,
+            meta: { type: 'avl', id: p.id },
+              orbTop: `NÓ AVL · CHEGADA ${p.arrivalTime}`,
+            orbMain: `#${p.id}`,
+            orbSub: p.name,
+            orbBadge: `Risco ${p.risk} · h=${n.height} · FB=${n.bf >= 0 ? '+' + n.bf : n.bf}`,
+            blocks: [
+              `IDENTIFICAÇÃO CLÍNICA: Paciente #${p.id} cadastrado com chegada às ${p.arrivalTime} (${p.arrivalMinutes} min), Risco ${p.risk} (${rInfo.label}) e situação atual "${p.status}".`,
+              `RELACIONAMENTOS NA ÁRVORE: Pai = ${info.parent ? '#' + info.parent.id + ' (' + info.parent.arrivalTime + ')' : 'Raiz da árvore'} | Filho esquerdo = ${n.left ? '#' + n.left.id + ' (' + n.left.arrivalTime + ')' : 'null'} | Filho direito = ${n.right ? '#' + n.right.id + ' (' + n.right.arrivalTime + ')' : 'null'}.`,
+              `GARANTIA AVL: Altura da subárvore h = ${n.height} e Fator de Balanceamento FB = ${n.bf} (estritamente dentro de {-1, 0, +1}), assegurando busca, inserção e remoção em O(log n) mesmo sob entradas ordenadas.`
+            ]
+          };
+        }
+      } else if (type === 'pheap') {
+        const arr = this.engine.waitingQueue.toRawArray();
+        const idx = arr.findIndex((it) => it.id === id);
+        const p = this.engine.patientsById.get(id);
+        if (p) {
+          const rInfo = risks[p.risk];
+          if (idx >= 0) {
+            const pIdx = idx > 0 ? Math.floor((idx - 1) / 2) : null;
+            const lIdx = 2 * idx + 1 < arr.length ? 2 * idx + 1 : null;
+            const rIdx = 2 * idx + 2 < arr.length ? 2 * idx + 2 : null;
+            cfg = {
+              color: idx === 0 ? '#EF4444' : rInfo.color,
+              meta: { type: 'pheap', id: item.id },
+            orbTop: `HEAP[${idx}]${idx === 0 ? ' · TOPO PRIORITÁRIO' : ''}`,
+              orbMain: `Risco ${p.risk}`,
+              orbSub: `#${p.id} · ${p.name}`,
+              orbBadge: `Chegada ${p.arrivalTime} · ${p.status}`,
+              blocks: [
+                `PRIORIDADE CLÍNICA: Risco ${p.risk} (${rInfo.label}) · Chegada às ${p.arrivalTime} · ID #${p.id}. Posição atual no vetor binário: heap[${idx}] (rastreada em O(1) via CustomHashTable interna).`,
+                `VÍNCULOS NO HEAP BINÁRIO: Pai = ${pIdx !== null ? '[' + pIdx + '] #' + arr[pIdx].id + ' (R' + arr[pIdx].risk + ')' : 'Raiz — próximo paciente a ser chamado!'} | Filho esquerdo = ${lIdx !== null ? '[' + lIdx + '] #' + arr[lIdx].id : 'vazio'} | Filho direito = ${rIdx !== null ? '[' + rIdx + '] #' + arr[rIdx].id : 'vazio'}.`,
+                `REGRA DE COMPARAÇÃO: 1º Menor nível de risco -> 2º Menor horário de chegada -> 3º Menor ID. Reclassificação ou cancelamento reorganizam este nó via _siftUp/_siftDown em O(log n) sem duplicações.`
+              ]
+            };
+          } else {
+            cfg = {
+              color: rInfo.color,
+              orbTop: `FORA DO HEAP DE ESPERA`,
+              orbMain: `${p.status}`,
+              orbSub: `#${p.id} · ${p.name}`,
+              orbBadge: `Risco ${p.risk} · Chegada ${p.arrivalTime}`,
+              blocks: [
+                `ATUALIZAÇÃO AO VIVO: Paciente #${p.id} (${p.name}) mudou para "${p.status}" e foi removido do PatientMinHeap em O(log n).`,
+                `SINCRONIA DE ESTRUTURAS: Continua indexado na CustomHashTable (O(1)) e no histórico cronológico da AVLTree (O(log n)).`,
+                `INVARIANTES PRESERVADOS: Apenas pacientes com situação "Aguardando" permanecem no PatientMinHeap.`
+              ]
+            };
+          }
+        }
+      } else if (type === 'dheap') {
+        const arr = this.engine.availableDoctors.toRawArray();
+        const idx = arr.findIndex((it) => it.id === id);
+        const doc = this.engine.doctorsById.get(id);
+        if (doc) {
+          const ordText = doc.lastAssignedOrder === -1
+            ? 'Nunca recebeu paciente (sentinela -1 = prioridade máxima no empate)'
+            : `Ordem de última atribuição #${doc.lastAssignedOrder}${doc.lastAssignedTime ? ' às ' + doc.lastAssignedTime : ''}`;
+          const pIdx = idx > 0 ? Math.floor((idx - 1) / 2) : null;
+          const lIdx = idx >= 0 && 2 * idx + 1 < arr.length ? 2 * idx + 1 : null;
+          const rIdx = idx >= 0 && 2 * idx + 2 < arr.length ? 2 * idx + 2 : null;
+          cfg = {
+            color: idx === 0 ? '#EF4444' : '#3B82F6',
+            orbTop: idx >= 0 ? `ESCALA HEAP[${idx}]${idx === 0 ? ' · PRÓXIMO MÉDICO' : ''}` : `FORA DA ESCALA LIVRE`,
+            orbMain: `${doc.completedCount} concl.`,
+            orbSub: doc.name,
+            orbBadge: `M#${doc.id} · ${doc.status}`,
+            blocks: [
+              `PERFIL OPERACIONAL: ${doc.license} · Situação: ${doc.status} · Consultas efetivamente concluídas: ${doc.completedCount} · ${ordText}.`,
+              idx >= 0
+                ? `VÍNCULOS NO HEAP MÉDICO: Pai = ${pIdx !== null ? '[' + pIdx + '] M#' + arr[pIdx].id : 'Raiz — médico selecionado automaticamente na próxima chamada!'} | Filho esquerdo = ${lIdx !== null ? '[' + lIdx + '] M#' + arr[lIdx].id : 'vazio'} | Filho direito = ${rIdx !== null ? '[' + rIdx + '] M#' + arr[rIdx].id : 'vazio'}.`
+                : `ATUALIZAÇÃO AO VIVO: ${doc.name} está agora "${doc.status}" e saiu temporariamente do DoctorMinHeap.`,
+              `REGRA DE EQUILÍBRIO: Apenas médicos Disponíveis permanecem neste Min-Heap. A contagem só sobe em completeAttendance(); cancelamentos e desfazimentos nunca inflam a carga do profissional.`
+            ]
+          };
+        }
+      }
+
+      if (!cfg) return;
+      this._clearSpotlightTimers();
+      const cursorsRoot = document.getElementById('spotlight-cursors-root');
+      if (cursorsRoot) cursorsRoot.innerHTML = '';
+
+      const orb = document.getElementById('sp-orb');
+      if (orb) orb.style.setProperty('--orb-color', cfg.color);
+      const setTxt = (elId, txt) => {
+        const el = document.getElementById(elId);
+        if (el) { el.textContent = txt; el.classList.add('sp-visible'); }
+      };
+      setTxt('sp-orb-top', cfg.orbTop);
+      setTxt('sp-orb-main', cfg.orbMain);
+      setTxt('sp-orb-sub', cfg.orbSub);
+      setTxt('sp-orb-badge', cfg.orbBadge);
+      setTxt('sp-block-1', cfg.blocks[0]);
+      setTxt('sp-block-2', cfg.blocks[1]);
+      setTxt('sp-block-3', cfg.blocks[2]);
+    }
+
     _refreshLiveVisualsOnly(eventType = null, detail = null) {
       const avl = this.engine.chronologicalTree;
       const hash = this.engine.patientsById;
       const pHeap = this.engine.waitingQueue;
       const dHeap = this.engine.availableDoctors;
 
-      // Atualiza os 4 indicadores numéricos do topo em tempo real
+      // 1. Captura posições ANTES da atualização para animar o movimento fluido (FLIP)
+      const avlEl = document.getElementById('eng-avl-viz');
+      const pHeapEl = document.getElementById('eng-patient-heap-viz');
+      const dHeapEl = document.getElementById('eng-doctor-heap-viz');
+      const prevAvlCoords = this._captureSVGNodeCoords(avlEl);
+      const prevPHeapCoords = this._captureSVGNodeCoords(pHeapEl);
+      const prevDHeapCoords = this._captureSVGNodeCoords(dHeapEl);
+
+      // 2. Atualiza os 4 indicadores numéricos do topo em tempo real
       const mAvl = document.getElementById('eng-metric-avl');
       const mAvlSub = document.getElementById('eng-metric-avl-sub');
       const mPHeap = document.getElementById('eng-metric-pheap');
@@ -1024,42 +1210,108 @@ set(key, value) {
       const pArr = pHeap.toRawArray();
       const dArr = dHeap.toRawArray();
 
-      // Destaca automaticamente o paciente alterado ao vivo na outra janela!
-      if (detail && detail.highlightPatientId) {
-        this.selectedAvlId = detail.highlightPatientId;
-        const foundIdx = pArr.findIndex((item) => item.id === detail.highlightPatientId);
+      const hiPatId = detail && detail.highlightPatientId ? detail.highlightPatientId : null;
+      const hiDocId = detail && detail.highlightDoctorId ? detail.highlightDoctorId : null;
+
+      // 3. Destaca automaticamente o paciente/médico alterado ao vivo na outra janela
+      if (hiPatId) {
+        this.selectedAvlId = hiPatId;
+        const foundIdx = pArr.findIndex((item) => item.id === hiPatId);
         if (foundIdx >= 0) this.selectedPHeapIdx = foundIdx;
+        // Atualiza também o rastreamento do bucket na CustomHashTable
+        const probe = this.engine.findPatientById(hiPatId);
+        if (probe && probe.trace) this.hashTrace = probe.trace;
+      }
+      if (hiDocId) {
+        const foundDocIdx = dArr.findIndex((item) => item.id === hiDocId);
+        if (foundDocIdx >= 0) this.selectedDHeapIdx = foundDocIdx;
       }
 
-      if (this.demoIdx < 0) this._renderDemoAVLPanel();
+      // 4. Re-renderiza e desliza fluidamente os nós na AVL
+      if (this.demoIdx < 0) {
+        this._renderDemoAVLPanel();
+        this._animateSVGFLIP(avlEl, prevAvlCoords, hiPatId);
+      }
 
+      // 5. Re-renderiza e desliza fluidamente os nós no PatientMinHeap e DoctorMinHeap
       const safePIdx = pArr.length > 0 ? Math.max(0, Math.min(this.selectedPHeapIdx, pArr.length - 1)) : -1;
       const safeDIdx = dArr.length > 0 ? Math.max(0, Math.min(this.selectedDHeapIdx, dArr.length - 1)) : -1;
 
-      const pHeapEl = document.getElementById('eng-patient-heap-viz');
-      if (pHeapEl) pHeapEl.innerHTML = renderBinaryHeapSVG(pArr, 'patient', safePIdx);
-      const dHeapEl = document.getElementById('eng-doctor-heap-viz');
-      if (dHeapEl) dHeapEl.innerHTML = renderBinaryHeapSVG(dArr, 'doctor', safeDIdx);
+      if (pHeapEl) {
+        pHeapEl.innerHTML = renderBinaryHeapSVG(pArr, 'patient', safePIdx);
+        this._animateSVGFLIP(pHeapEl, prevPHeapCoords, hiPatId);
+      }
+      if (dHeapEl) {
+        dHeapEl.innerHTML = renderBinaryHeapSVG(dArr, 'doctor', safeDIdx);
+        this._animateSVGFLIP(dHeapEl, prevDHeapCoords, hiDocId);
+      }
+
       const hashEl = document.getElementById('eng-hash-viz');
       if (hashEl) hashEl.innerHTML = renderHashTableHTML(hash, this.hashTrace);
 
-      if (safePIdx >= 0) this._inspectHeapItem('patient', safePIdx);
-      else {
-        const pBox = document.getElementById('eng-pheap-inspector');
-        if (pBox) pBox.innerHTML = '<span style="color:#94A3B8;">PatientMinHeap vazio no momento.</span>';
+      // 6. Atualiza os inspetores textuais sem sobrescrever a animação FLIP dos SVGs
+      const pBox = document.getElementById('eng-pheap-inspector');
+      if (pBox) {
+        if (safePIdx >= 0) {
+          const item = pArr[safePIdx];
+          const risks = global.GARRID_RISK_LEVELS;
+          const pIdx = safePIdx > 0 ? Math.floor((safePIdx - 1) / 2) : null;
+          const lIdx = 2 * safePIdx + 1 < pArr.length ? 2 * safePIdx + 1 : null;
+          const rIdx = 2 * safePIdx + 2 < pArr.length ? 2 * safePIdx + 2 : null;
+          pBox.innerHTML = `
+            <strong style="color:#EF4444;">Posição heap[${safePIdx}] ${safePIdx === 0 ? '(RAIZ · PRÓXIMO A SER CHAMADO)' : ''}</strong> —
+            <strong>Paciente #${item.id}: ${esc(item.name)}</strong> · Risco ${item.risk} (${risks[item.risk].label}) · Chegada às ${item.arrivalTime}.<br/>
+            <span style="color:#94A3B8;font-family:var(--font-mono);font-size:0.78rem;">
+              Pai: ${pIdx !== null ? `[${pIdx}] #${pArr[pIdx].id}` : 'Raiz (nenhum)'} ·
+              Filho esq.: ${lIdx !== null ? `[${lIdx}] #${pArr[lIdx].id}` : 'vazio'} ·
+              Filho dir.: ${rIdx !== null ? `[${rIdx}] #${pArr[rIdx].id}` : 'vazio'}
+            </span>
+          `;
+        } else {
+          pBox.innerHTML = '<span style="color:#94A3B8;">PatientMinHeap vazio no momento.</span>';
+        }
       }
 
-      if (safeDIdx >= 0) this._inspectHeapItem('doctor', safeDIdx);
-      else {
-        const dBox = document.getElementById('eng-dheap-inspector');
-        if (dBox) dBox.innerHTML = '<span style="color:#94A3B8;">Nenhum médico disponível no DoctorMinHeap no momento.</span>';
+      const dBox = document.getElementById('eng-dheap-inspector');
+      if (dBox) {
+        if (safeDIdx >= 0) {
+          const doc = dArr[safeDIdx];
+          const pIdx = safeDIdx > 0 ? Math.floor((safeDIdx - 1) / 2) : null;
+          const lIdx = 2 * safeDIdx + 1 < dArr.length ? 2 * safeDIdx + 1 : null;
+          const rIdx = 2 * safeDIdx + 2 < dArr.length ? 2 * safeDIdx + 2 : null;
+          const ordInfo = doc.lastAssignedOrder === -1 ? 'Nunca recebeu paciente (prioridade máxima no empate)' : `Ordem de última atribuição #${doc.lastAssignedOrder}`;
+          dBox.innerHTML = `
+            <strong style="color:#EF4444;">Posição heap[${safeDIdx}] ${safeDIdx === 0 ? '(RAIZ · PRÓXIMO MÉDICO ELEGÍVEL)' : ''}</strong> —
+            <strong>M#${doc.id}: ${esc(doc.name)}</strong> · ${doc.completedCount} consulta(s) concluída(s) · ${ordInfo}.<br/>
+            <span style="color:#94A3B8;font-family:var(--font-mono);font-size:0.78rem;">
+              Pai: ${pIdx !== null ? `[${pIdx}] M#${dArr[pIdx].id}` : 'Raiz (nenhum)'} ·
+              Filho esq.: ${lIdx !== null ? `[${lIdx}] M#${dArr[lIdx].id}` : 'vazio'} ·
+              Filho dir.: ${rIdx !== null ? `[${rIdx}] M#${dArr[rIdx].id}` : 'vazio'}
+            </span>
+          `;
+        } else {
+          dBox.innerHTML = '<span style="color:#94A3B8;">Nenhum médico disponível no DoctorMinHeap no momento.</span>';
+        }
       }
 
       this._bindHeapClicks();
       this._bindHashChipClicks();
 
-      if (eventType === 'REMOTE_SYNC' && detail && detail.lastMessage && typeof this.toast === 'function') {
-        this.toast('Ao vivo: ' + detail.lastMessage, 'success');
+      // 7. Se houver um Zoom de Nó aberto para o paciente/médico modificado, atualiza-o ao vivo!
+      this._updateOpenSpotlightLive();
+
+      if (eventType === 'REMOTE_SYNC' && detail && detail.lastMessage) {
+        const pill = document.getElementById('eng-live-sync-pill');
+        const pillTxt = document.getElementById('eng-live-sync-text');
+        if (pillTxt) pillTxt.textContent = 'AO VIVO · ' + detail.lastMessage;
+        if (pill) {
+          pill.classList.remove('pulse-active');
+          void pill.offsetWidth;
+          pill.classList.add('pulse-active');
+        }
+        if (typeof this.toast === 'function') {
+          this.toast('Ao vivo: ' + detail.lastMessage, 'success');
+        }
       }
     }
 
@@ -1075,7 +1327,13 @@ set(key, value) {
       this.root.innerHTML = `
         <!-- SEÇÃO 0: HERO DARK TECH -->
         <section class="eng-section">
-          <div class="eng-kicker" data-swarm-layer data-swarm-type="text">AMBIENTE DE ENGENHARIA E TI · LABORATÓRIO COMPUTACIONAL SIGAE WEB</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+            <div class="eng-kicker" data-swarm-layer data-swarm-type="text">AMBIENTE DE ENGENHARIA E TI · LABORATÓRIO COMPUTACIONAL SIGAE WEB</div>
+            <div class="eng-live-sync-pill" id="eng-live-sync-pill">
+              <span class="live-dot"></span>
+              <span id="eng-live-sync-text">AO VIVO · SINCRONIZADO COM ADMINISTRAÇÃO</span>
+            </div>
+          </div>
           <h1 class="eng-display" data-swarm-layer data-swarm-type="text">Estruturas Próprias. Zero Bibliotecas.</h1>
           <p class="eng-subtitle" data-swarm-layer data-swarm-type="text">
             Role devagar para assistir aos 18 agentes desenhando cada camada, construindo as visualizações interativas das estruturas em JavaScript puro e digitando o código-fonte real ao vivo. Clique em qualquer nó das árvores ou heaps para abrir o zoom detalhado.
@@ -1471,6 +1729,7 @@ set(key, value) {
       const overlay = document.getElementById('node-spotlight-overlay');
       const cursorsRoot = document.getElementById('spotlight-cursors-root');
       const wasActive = !!(overlay && overlay.classList.contains('active'));
+      this.activeSpotlightMeta = null;
       if (overlay) overlay.classList.remove('active');
       if (cursorsRoot) cursorsRoot.innerHTML = '';
       if (this.root) {
@@ -1549,6 +1808,8 @@ set(key, value) {
       }
 
       document.body.style.overflow = 'hidden';
+      overlay.scrollTop = 0;
+      this.activeSpotlightMeta = config.meta || null;
 
       if (!this._spotlightHistoryPushed) {
         try {
@@ -1784,6 +2045,7 @@ set(key, value) {
             // Dispara o zoom diretamente a partir da posição exata do nó clicado ANTES de re-renderizar o SVG
             this._openNodeSpotlight({
               color: rInfo.color,
+              meta: { type: 'avl', id: p.id },
               orbTop: `NÓ AVL · CHEGADA ${p.arrivalTime}`,
               orbMain: `#${p.id}`,
               orbSub: p.name,
@@ -1819,6 +2081,7 @@ set(key, value) {
 
           this._openNodeSpotlight({
             color: idx === 0 ? '#EF4444' : rInfo.color,
+            meta: { type: 'pheap', id: item.id },
             orbTop: `HEAP[${idx}]${idx === 0 ? ' · TOPO PRIORITÁRIO' : ''}`,
             orbMain: `Risco ${item.risk}`,
             orbSub: `#${item.id} · ${item.name}`,
@@ -1852,6 +2115,7 @@ set(key, value) {
 
           this._openNodeSpotlight({
             color: idx === 0 ? '#EF4444' : '#3B82F6',
+            meta: { type: 'dheap', id: doc.id },
             orbTop: `ESCALA HEAP[${idx}]${idx === 0 ? ' · PRÓXIMO MÉDICO' : ''}`,
             orbMain: `${doc.completedCount} concl.`,
             orbSub: doc.name,

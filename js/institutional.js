@@ -96,7 +96,9 @@
         const env = row.getAttribute('data-env');
         row.addEventListener('mouseenter', () => this.setPreview(env));
         row.addEventListener('focus', () => this.setPreview(env));
-        row.addEventListener('click', () => {
+        row.addEventListener('click', (e) => {
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+          e.preventDefault();
           const hadHistory = this._historyPushed;
           this.close({ fromNavigate: true });
           if (typeof this.onNavigate === 'function') {
@@ -136,12 +138,12 @@
       }
     }
 
-    open() {
+    open(opts = {}) {
       if (!this.overlay || this.isOpen) return;
       this.isOpen = true;
       this.overlay.classList.add('active');
       document.body.classList.add('portal-open');
-      if (!this._historyPushed) {
+      if (!opts.fromInitialHash && !this._historyPushed) {
         try {
           const curEnv = global.garridApp ? global.garridApp.currentEnv : 'institutional';
           const curTab = curEnv === 'admin' && global.garridApp && global.garridApp.admin
@@ -150,7 +152,7 @@
           history.pushState(
             { env: curEnv, adminTab: curTab, overlay: 'portal', scrollY: window.scrollY || 0 },
             '',
-            window.location.hash || ('#' + curEnv)
+            '#portal'
           );
           this._historyPushed = true;
         } catch (e) {}
@@ -628,7 +630,9 @@
       }
 
       document.querySelectorAll('.chapter-dot').forEach((btn) => {
-        btn.addEventListener('click', () => {
+        btn.addEventListener('click', (e) => {
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+          e.preventDefault();
           const targetP = parseFloat(btn.getAttribute('data-progress') || '0');
           const maxScroll = this.track.offsetHeight - window.innerHeight;
           closeMenu();

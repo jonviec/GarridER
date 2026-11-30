@@ -3056,3 +3056,104 @@ body::-webkit-scrollbar,
     display: none;
   }
 }
+
+
+/* ============================================================================
+ * LINKS NATIVOS (<a href="#...">) ESTILIZADOS COMO BOTÕES (ABRIR EM NOVA GUIA)
+ * Permite clique direito -> "Abrir link em uma nova guia" e Ctrl+Clique em tudo
+ * ============================================================================ */
+a.btn-header-ghost,
+a.btn-login-trigger,
+a.btn-primary-cinematic,
+a.btn-outline-cinematic,
+a.btn-finale-primary,
+a.btn-finale-secondary,
+a.portal-env-row,
+a.chapter-dot,
+a.admin-tab,
+a.btn-op {
+  text-decoration: none;
+}
+
+/* ============================================================================
+ * CORREÇÃO DE SCROLL NO ZOOM DE NÓ (NODE SPOTLIGHT) — TELA CHEIA E TELA DIVIDIDA
+ * Permite rolar suavemente do topo ao fim sem nunca cortar o Orb nem os cartões
+ * ============================================================================ */
+.node-spotlight-overlay {
+  overflow-y: auto !important;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  align-items: flex-start !important;
+  justify-content: center;
+  padding: clamp(74px, 8vh, 92px) clamp(18px, 4vw, 56px) 56px !important;
+}
+
+.node-spotlight-stage {
+  margin: auto;
+  padding-bottom: 24px;
+}
+
+@media (max-width: 960px) {
+  .node-spotlight-stage {
+    gap: 24px;
+  }
+  .spotlight-orb {
+    width: min(230px, 52vw);
+    height: min(230px, 52vw);
+    padding: 18px;
+  }
+  .spotlight-detail-col {
+    text-align: left;
+  }
+  .spotlight-typing-card {
+    font-size: 0.8rem;
+    padding: 14px 16px;
+  }
+}
+
+/* ============================================================================
+ * SINCRONIZAÇÃO AO VIVO & MOVIMENTO FLUIDO DE NÓS (ENGENHARIA E TI)
+ * ============================================================================ */
+.eng-live-sync-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(34, 197, 94, 0.35);
+  background: rgba(22, 163, 74, 0.12);
+  color: #86EFAC;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  max-width: 100%;
+}
+.eng-live-sync-pill .live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #22C55E;
+  box-shadow: 0 0 10px #22C55E;
+  flex-shrink: 0;
+}
+.eng-live-sync-pill.pulse-active {
+  animation: livePillFlash 1.4s ease-out;
+}
+@keyframes livePillFlash {
+  0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.65); background: rgba(34, 197, 94, 0.28); }
+  100% { box-shadow: 0 0 0 16px rgba(34, 197, 94, 0); background: rgba(22, 163, 74, 0.12); }
+}
+
+.viz-node-mover {
+  will-change: transform;
+}
+
+@keyframes nodeLiveGlow {
+  0% { filter: drop-shadow(0 0 0px rgba(239, 68, 68, 0)); }
+  30% { filter: drop-shadow(0 0 16px rgba(239, 68, 68, 0.95)); }
+  100% { filter: drop-shadow(0 0 4px rgba(239, 68, 68, 0.18)); }
+}
+.viz-node-live-flash circle {
+  animation: nodeLiveGlow 1.35s ease-out;
+}

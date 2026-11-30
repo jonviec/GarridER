@@ -254,9 +254,9 @@
         <nav class="admin-tabs admin-hero-animate" data-delay="3" id="admin-tabs-nav" aria-label="Áreas administrativas">
           <div class="admin-tab-slider" id="admin-tab-slider" aria-hidden="true"></div>
           ${tabs.map((t) => `
-            <button class="admin-tab ${this.activeTab === t.id ? 'active' : ''}" data-admin-tab="${t.id}">
+            <a href="#admin/${t.id}" class="admin-tab ${this.activeTab === t.id ? 'active' : ''}" data-admin-tab="${t.id}">
               ${t.label}
-            </button>
+            </a>
           `).join('')}
         </nav>
 
@@ -511,7 +511,7 @@
                     <span class="admin-text-rise" style="display:block;font-size:0.74rem;font-weight:600;color:#0071E3;letter-spacing:0.04em;text-transform:uppercase;">Da chegada à conclusão</span>
                     <h2 class="admin-text-rise" style="font-size:1.42rem;font-weight:600;margin-top:2px;">Próximos Pacientes na Fila</h2>
                   </div>
-                  <button class="btn-op btn-op-sm btn-op-dark" data-jump-tab="queue">Ver Fila Completa</button>
+                  <a href="#admin/queue" class="btn-op btn-op-sm btn-op-dark" data-jump-tab="queue">Ver Fila Completa</a>
                 </div>
 
                 <div style="padding:15px 18px;border-radius:16px;background:#F5F5F7;font-size:0.86rem;color:#1D1D1F;line-height:1.58;">
@@ -542,7 +542,7 @@
                     <span class="admin-text-rise" style="display:block;font-size:0.74rem;font-weight:600;color:#0071E3;letter-spacing:0.04em;text-transform:uppercase;">Consultórios em curso</span>
                     <h3 class="admin-text-rise" style="font-size:1.22rem;font-weight:600;margin-top:2px;">Atendimentos Ativos Agora (${stats.inCare})</h3>
                   </div>
-                  <button class="btn-op btn-op-sm btn-op-ghost" data-jump-tab="active">Gerenciar</button>
+                  <a href="#admin/active" class="btn-op btn-op-sm btn-op-ghost" data-jump-tab="active">Gerenciar</a>
                 </div>
                 ${(() => {
                   const actives = this.engine.getAttendances('Em atendimento');
@@ -1067,7 +1067,9 @@
 
     _bindShellEvents() {
       this.root.querySelectorAll('[data-admin-tab]').forEach((btn) => {
-        btn.addEventListener('click', () => {
+        btn.addEventListener('click', (e) => {
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+          e.preventDefault();
           this.switchTab(btn.getAttribute('data-admin-tab'));
         });
       });
@@ -1113,7 +1115,9 @@
       if (!stage) return;
 
       stage.querySelectorAll('[data-jump-tab]').forEach((btn) => {
-        btn.addEventListener('click', () => {
+        btn.addEventListener('click', (e) => {
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+          e.preventDefault();
           this.switchTab(btn.getAttribute('data-jump-tab'));
         });
       });

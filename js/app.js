@@ -19,13 +19,23 @@
 
   const VALID_ADMIN_TABS = new Set(['overview', 'patients', 'doctors', 'queue', 'active', 'history']);
 
+  const CHAPTER_PROGRESS = { '01': 0, '02': 0.49, '03': 0.69, '04': 0.84, '05': 0.985 };
+
+  function isNewTabClick(e) {
+    return !!(e && (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0));
+  }
+
   function parseRouteFromHash(rawHash) {
     const clean = String(rawHash || '').replace(/^#\/?/, '').trim();
-    if (!clean) return { env: 'institutional', adminTab: null };
+    if (!clean) return { env: 'institutional', adminTab: null, openPortal: false, chapter: null };
     const parts = clean.split('/');
+    if (parts[0] === 'portal' || parts[0] === 'login') {
+      return { env: 'institutional', adminTab: null, openPortal: true, chapter: null };
+    }
     const env = ENV_LABELS[parts[0]] ? parts[0] : 'institutional';
     const adminTab = env === 'admin' && parts[1] && VALID_ADMIN_TABS.has(parts[1]) ? parts[1] : null;
-    return { env, adminTab };
+    const chapter = env === 'institutional' && parts[1] && CHAPTER_PROGRESS[parts[1]] !== undefined ? parts[1] : null;
+    return { env, adminTab, openPortal: false, chapter };
   }
 
   function showToast(message, type = 'info') {
@@ -100,6 +110,7 @@
       const brandBtn = document.getElementById('header-brand-btn');
       if (brandBtn) {
         brandBtn.addEventListener('click', (e) => {
+          if (isNewTabClick(e)) return;
           e.preventDefault();
           this.savedScrollByEnv.institutional = 0;
           this.navigate('institutional');
@@ -108,19 +119,35 @@
 
       const loginBtn = document.getElementById('header-login-btn');
       if (loginBtn) {
-        loginBtn.addEventListener('click', () => this.portal.open());
+        loginBtn.addEventListener('click', (e) => {
+          if (isNewTabClick(e)) return;
+          e.preventDefault();
+          this.portal.open();
+        });
       }
 
       const homeBtn = document.getElementById('header-home-btn');
       if (homeBtn) {
-        homeBtn.addEventListener('click', () => this.navigate('institutional'));
+        homeBtn.addEventListener('click', (e) => {
+          if (isNewTabClick(e)) return;
+          e.preventDefault();
+          this.navigate('institutional');
+        });
       }
 
       document.querySelectorAll('[data-open-portal]').forEach((el) => {
-        el.addEventListener('click', () => this.portal.open());
+        el.addEventListener('click', (e) => {
+          if (isNewTabClick(e)) return;
+          e.preventDefault();
+          this.portal.open();
+        });
       });
       document.querySelectorAll('[data-go-env]').forEach((el) => {
-        el.addEventListener('click', () => this.navigate(el.getAttribute('data-go-env')));
+        el.addEventListener('click', (e) => {
+          if (isNewTabClick(e)) return;
+          e.preventDefault();
+          this.navigate(el.getAttribute('data-go-env'));
+        });
       });
 
       const motionToggle = document.getElementById('portal-reduce-motion');
@@ -132,14 +159,16 @@
         });
       }
 
-      // Lê a rota inicial da URL (ex.: abrir diretamente #admin ou #engineering na tela dividida!)
+      // Lê a rota inicial da URL (ex.: abrir diretamente #admin/doctors, #engineering, #portal ou #docs em nova guia!)
       const initialRoute = parseRouteFromHash(window.location.hash);
       if (initialRoute.adminTab) {
         this.admin.activeTab = initialRoute.adminTab;
       }
-      const initialHash = initialRoute.env === 'admin' && initialRoute.adminTab
-        ? '#admin/' + initialRoute.adminTab
-        : '#' + initialRoute.env;
+      const initialHash = initialRoute.openPortal
+        ? '#portal'
+        : (initialRoute.env === 'admin' && initialRoute.adminTab
+            ? '#admin/' + initialRoute.adminTab
+            : (initialRoute.chapter ? '#institutional/' + initialRoute.chapter : '#' + initialRoute.env));
 
       try {
         history.replaceState(
@@ -205,7 +234,15 @@
         this.lastGlobalScrollY = y;
       }, { passive: true });
 
-      this.navigate(initialRoute.env, { initial: true, pushHistory: false, restoreScrollY: 0 });
+      let initialScrollY = 0;
+      if (initialRoute.chapter && this.institutional && this.institutional.track) {
+        const maxScroll = Math.max(0, this.institutional.track.offsetHeight - window.innerHeight);
+        initialScrollY = Math.round(CHAPTER_PROGRESS[initialRoute.chapter] * maxScroll);
+      }
+      this.navigate(initialRoute.env, { initial: true, pushHistory: false, restoreScrollY: initialScrollY });
+      if (initialRoute.openPortal) {
+        setTimeout(() => this.portal.open({ fromInitialHash: true }), 40);
+      }
     }
 
     navigate(targetEnv, opts = {}) {
